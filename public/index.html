@@ -7,336 +7,168 @@
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
-      --bg: #050608;
+      --bg: #030406;
       --surface: #111318;
-      --surface-2: #191c24;
+      --surface-2: #1b1e26;
       --border: rgba(255, 255, 255, 0.08);
-      --text: #f5f7fa;
-      --muted: #8c94a6;
+      --text: #f6f8fc;
+      --muted: #9aa2b4;
       --accent: #ffffff;
-      --accent-ink: #050608;
+      --accent-ink: #06070a;
       --safe-top: max(env(safe-area-inset-top, 0px), var(--tg-safe-area-inset-top, 0px), var(--tg-content-safe-area-inset-top, 0px));
       --safe-bottom: max(env(safe-area-inset-bottom, 0px), var(--tg-safe-area-inset-bottom, 0px));
     }
 
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
     html, body {
       margin: 0;
       padding: 0;
       width: 100%;
       min-height: 100dvh;
-      background: var(--bg);
+      background:
+        radial-gradient(ellipse 85% 32% at 50% 0%, rgba(125, 155, 255, 0.14), transparent 70%),
+        var(--bg);
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       overflow-x: hidden;
     }
 
     body {
-      padding-top: calc(var(--safe-top) + 10px);
-      padding-bottom: calc(var(--safe-bottom) + 88px);
+      padding-top: calc(var(--safe-top) + 8px);
+      padding-bottom: calc(var(--safe-bottom) + 92px);
     }
 
-    .container {
-      max-width: 540px;
-      margin: 0 auto;
-      padding: 0 14px;
-    }
+    .container { max-width: 520px; margin: 0 auto; padding: 0 12px; }
 
+    /* Top profile + balance bar (SoraPay style) */
     .topbar {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 10px 12px;
+      background: rgba(22, 24, 30, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      border-radius: 22px;
+      padding: 11px 14px;
       margin-bottom: 10px;
     }
 
-    .profile {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      min-width: 0;
-    }
-
+    .profile { display: flex; align-items: center; gap: 11px; min-width: 0; }
     .avatar {
-      width: 42px;
-      height: 42px;
-      border-radius: 50%;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      display: grid;
-      place-items: center;
-      font-weight: 700;
-      font-size: 15px;
-      overflow: hidden;
-      flex-shrink: 0;
+      width: 44px; height: 44px; border-radius: 50%;
+      background: #1a2234; border: 1px solid rgba(255, 255, 255, 0.14);
+      display: grid; place-items: center; font-weight: 800; overflow: hidden; flex-shrink: 0;
     }
-
-    .avatar img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
+    .avatar img { width: 100%; height: 100%; object-fit: cover; }
 
     .profile-meta { min-width: 0; }
-
-    .profile-name {
-      font-size: 14px;
-      font-weight: 700;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .profile-sub {
-      font-size: 12px;
-      color: var(--muted);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
+    .profile-name { font-size: 15px; font-weight: 800; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .profile-sub { font-size: 12px; color: var(--muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
     .balance-box {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 7px 10px;
-      flex-shrink: 0;
+      display: flex; align-items: center; gap: 9px;
+      background: #0c0e13; border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 15px; padding: 7px 9px 7px 13px; flex-shrink: 0;
     }
-
-    .balance-text {
-      font-size: 13px;
-      font-weight: 700;
-      white-space: nowrap;
-    }
-
+    .balance-text { font-size: 13.5px; font-weight: 800; white-space: nowrap; }
     .topup-btn {
-      width: 24px;
-      height: 24px;
-      border-radius: 8px;
-      border: none;
-      background: var(--accent);
-      color: var(--accent-ink);
-      font-weight: 800;
-      font-size: 16px;
-      line-height: 1;
-      cursor: pointer;
+      width: 26px; height: 26px; border-radius: 9px; border: none;
+      background: #232732; color: #fff; font-weight: 700; font-size: 17px; line-height: 1; cursor: pointer;
     }
 
-    .search-wrap {
-      position: relative;
-      margin-bottom: 18px;
-    }
-
+    /* Search */
+    .search-wrap { position: relative; margin-bottom: 18px; }
     .search-input {
       width: 100%;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px 14px 12px 38px;
+      background: rgba(20, 22, 28, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      border-radius: 16px;
+      padding: 13px 14px 13px 40px;
       color: var(--text);
       font-size: 14px;
       outline: none;
     }
-
-    .search-input::placeholder { color: var(--muted); }
-
+    .search-input::placeholder { color: #7e8698; }
     .search-icon {
-      position: absolute;
-      left: 13px;
-      top: 50%;
-      transform: translateY(-50%);
-      color: var(--muted);
-      font-size: 14px;
-      pointer-events: none;
+      position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+      color: #7e8698; font-size: 15px; pointer-events: none;
     }
 
+    /* Sections */
     .section { margin-bottom: 22px; }
-
     .section-head {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 10px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      margin-bottom: 11px;
     }
-
-    .section-title-wrap {
-      display: flex;
-      align-items: baseline;
-      gap: 8px;
-      min-width: 0;
-    }
-
-    .section-title {
-      font-size: 14px;
-      font-weight: 800;
-      letter-spacing: 0.4px;
-      text-transform: uppercase;
-    }
-
-    .section-count {
-      font-size: 12px;
-      color: var(--muted);
-      white-space: nowrap;
-    }
-
+    .section-title-wrap { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+    .section-title { font-size: 14px; font-weight: 900; letter-spacing: 0.45px; text-transform: uppercase; }
+    .section-count { font-size: 12px; color: #7d8596; font-weight: 600; white-space: nowrap; }
     .more-btn {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      color: var(--text);
-      font-size: 12px;
-      font-weight: 600;
-      padding: 5px 10px;
-      border-radius: 999px;
-      cursor: pointer;
-      flex-shrink: 0;
+      background: #1b1e26; border: 1px solid rgba(255, 255, 255, 0.08); color: #eef2f8;
+      font-size: 12px; font-weight: 700; padding: 6px 12px; border-radius: 999px; cursor: pointer; flex-shrink: 0;
     }
 
-    .grid-4 {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 9px;
+    /* 4-column poster grid */
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+
+    .poster-card {
+      display: flex; flex-direction: column; align-items: center; gap: 6px;
+      cursor: pointer; min-width: 0;
     }
 
-    /* Custom emoji frame cards (no external assets required) */
-    .tile.custom-frame {
-      --frame-start: rgba(255, 255, 255, 0.28);
-      --frame-mid: rgba(120, 160, 255, 0.14);
-      --frame-end: rgba(255, 255, 255, 0.22);
-      --frame-glow: rgba(255, 255, 255, 0.08);
-      position: relative;
-      background: linear-gradient(180deg, rgba(24, 28, 38, 0.96), rgba(11, 13, 18, 0.98));
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      border-radius: 16px;
-      padding: 8px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 6px;
-      cursor: pointer;
-      min-width: 0;
-      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.04), 0 8px 20px rgba(0, 0, 0, 0.42);
-      transition: transform 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease;
-    }
-
-    .tile.custom-frame::before {
-      content: "";
-      position: absolute;
-      inset: -1px;
-      border-radius: 17px;
-      padding: 1.2px;
-      background: linear-gradient(135deg, var(--frame-start), var(--frame-mid), var(--frame-end));
-      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-      -webkit-mask-composite: xor;
-      mask-composite: exclude;
-      pointer-events: none;
-    }
-
-    .tile.custom-frame:active { transform: scale(0.97); }
-
-    .tile.custom-frame.selected {
-      border-color: #ffffff;
-      box-shadow: 0 0 0 1px #ffffff, 0 10px 24px var(--frame-glow);
-    }
-
-    .tile.theme-gold {
-      --frame-start: rgba(255, 214, 102, 0.85);
-      --frame-mid: rgba(255, 166, 43, 0.25);
-      --frame-end: rgba(255, 232, 163, 0.75);
-      --frame-glow: rgba(255, 196, 61, 0.24);
-    }
-
-    .tile.theme-violet {
-      --frame-start: rgba(186, 118, 255, 0.85);
-      --frame-mid: rgba(99, 132, 255, 0.25);
-      --frame-end: rgba(255, 117, 211, 0.75);
-      --frame-glow: rgba(173, 115, 255, 0.24);
-    }
-
-    .tile.theme-pink {
-      --frame-start: rgba(255, 128, 196, 0.85);
-      --frame-mid: rgba(125, 249, 255, 0.2);
-      --frame-end: rgba(255, 188, 110, 0.75);
-      --frame-glow: rgba(255, 128, 196, 0.24);
-    }
-
-    .tile.theme-cyan {
-      --frame-start: rgba(88, 214, 255, 0.8);
-      --frame-mid: rgba(74, 128, 255, 0.22);
-      --frame-end: rgba(132, 255, 214, 0.65);
-      --frame-glow: rgba(88, 214, 255, 0.22);
-    }
-
-    .tile.theme-amber {
-      --frame-start: rgba(255, 159, 67, 0.82);
-      --frame-mid: rgba(255, 94, 98, 0.22);
-      --frame-end: rgba(255, 212, 128, 0.7);
-      --frame-glow: rgba(255, 159, 67, 0.22);
-    }
-
-    .custom-emoji-badge {
-      position: absolute;
-      top: -7px;
-      left: -6px;
-      width: 24px;
-      height: 24px;
-      border-radius: 9px;
-      background: #141822;
-      border: 1px solid rgba(255, 255, 255, 0.22);
-      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
-      display: grid;
-      place-items: center;
-      font-size: 13px;
-      z-index: 3;
-    }
-
-    .thumb {
+    .poster-frame {
       position: relative;
       width: 100%;
       aspect-ratio: 1 / 1;
-      border-radius: 12px;
-      background: radial-gradient(circle at 50% 35%, rgba(255, 255, 255, 0.08), var(--surface-2) 72%);
-      border: 1px solid var(--border);
-      display: grid;
-      place-items: center;
+      border-radius: 17px;
+      padding: 1.5px;
+      background: var(--frame-grad, linear-gradient(145deg, rgba(255,255,255,0.34), rgba(255,255,255,0.06)));
+      box-shadow: 0 10px 22px rgba(0, 0, 0, 0.55);
+      transition: transform 0.12s ease;
+    }
+
+    .poster-card:active .poster-frame { transform: scale(0.96); }
+    .poster-card.selected .poster-frame {
+      box-shadow: 0 0 0 2px #fff, 0 12px 26px rgba(255, 255, 255, 0.22);
+    }
+
+    .poster-art {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 15.5px;
       overflow: hidden;
+      background: #0c0f16;
     }
 
-    .thumb-emoji {
-      font-size: 28px;
-      line-height: 1;
-      filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.45));
+    .poster-art svg {
+      width: 100%;
+      height: 100%;
+      display: block;
     }
 
-    .thumb .badge {
+    .poster-badge {
       position: absolute;
       top: 5px;
       right: 5px;
-      z-index: 2;
-      font-size: 9px;
-      font-weight: 700;
+      z-index: 3;
+      font-size: 8px;
+      font-weight: 900;
+      letter-spacing: 0.25px;
       padding: 2px 5px;
       border-radius: 6px;
-      background: rgba(0, 0, 0, 0.72);
-      color: #e5e9f0;
-      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(8, 10, 16, 0.78);
+      color: #f4f7ff;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      backdrop-filter: blur(4px);
     }
 
-    .tile-name {
-      font-size: 11px;
-      font-weight: 700;
+    .poster-label {
+      font-size: 10.5px;
+      font-weight: 900;
+      letter-spacing: 0.2px;
+      text-transform: uppercase;
       text-align: center;
       width: 100%;
       white-space: nowrap;
@@ -344,166 +176,57 @@
       text-overflow: ellipsis;
     }
 
-    .tile-price {
-      font-size: 10px;
-      color: var(--muted);
-      white-space: nowrap;
-    }
-
+    /* Views */
     .view { display: none; }
     .view.active { display: block; }
-
     .list-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px 14px;
-      margin-bottom: 8px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; padding: 14px; margin-bottom: 8px;
+      display: flex; justify-content: space-between; align-items: center;
     }
 
+    /* Bottom nav (SoraPay pill style) */
     .bottom-nav {
-      position: fixed;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      background: rgba(12, 14, 19, 0.94);
-      backdrop-filter: blur(14px);
-      border-top: 1px solid var(--border);
-      padding: 8px 12px calc(var(--safe-bottom) + 8px);
-      z-index: 30;
+      position: fixed; left: 0; right: 0; bottom: 0;
+      background: rgba(14, 16, 21, 0.94); backdrop-filter: blur(16px);
+      border-top: 1px solid rgba(255, 255, 255, 0.07);
+      padding: 8px 12px calc(var(--safe-bottom) + 8px); z-index: 30;
     }
-
-    .bottom-nav-inner {
-      max-width: 540px;
-      margin: 0 auto;
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 6px;
-    }
-
+    .bottom-nav-inner { max-width: 520px; margin: 0 auto; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
     .nav-btn {
-      background: transparent;
-      border: none;
-      color: var(--muted);
-      border-radius: 14px;
-      padding: 8px 4px;
-      font-size: 11px;
-      font-weight: 600;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 3px;
-      cursor: pointer;
+      background: transparent; border: none; color: #8b93a5; border-radius: 16px;
+      padding: 8px 4px; font-size: 11px; font-weight: 700;
+      display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer;
     }
+    .nav-btn.active { background: #ffffff; color: #06070a; }
 
-    .nav-btn.active {
-      background: var(--accent);
-      color: var(--accent-ink);
-    }
-
+    /* Modal */
     .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.72);
-      display: none;
-      align-items: flex-end;
-      justify-content: center;
-      padding: 12px;
-      z-index: 60;
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.74);
+      display: none; align-items: flex-end; justify-content: center; padding: 12px; z-index: 60;
     }
-
     .modal-backdrop.open { display: flex; }
-
     .modal {
-      width: 100%;
-      max-width: 540px;
-      max-height: 85dvh;
-      overflow-y: auto;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 16px;
-      padding-bottom: calc(16px + var(--safe-bottom));
+      width: 100%; max-width: 520px; max-height: 85dvh; overflow-y: auto;
+      background: #12151c; border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 22px; padding: 16px; padding-bottom: calc(16px + var(--safe-bottom));
     }
-
-    .modal-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 12px;
-    }
-
-    .modal-title { font-size: 15px; font-weight: 700; }
-
-    .close-btn {
-      width: 32px;
-      height: 32px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-      color: var(--text);
-      cursor: pointer;
-    }
-
+    .modal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+    .modal-title { font-size: 15px; font-weight: 800; }
+    .close-btn { width: 32px; height: 32px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); cursor: pointer; }
     .field { margin-bottom: 12px; }
-
-    .field label {
-      display: block;
-      font-size: 12px;
-      color: var(--muted);
-      margin-bottom: 6px;
-    }
-
-    .field input {
-      width: 100%;
-      padding: 12px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: var(--bg);
-      color: var(--text);
-      font-size: 14px;
-      outline: none;
-    }
-
-    .btn-submit {
-      width: 100%;
-      padding: 13px;
-      border-radius: 14px;
-      border: none;
-      background: var(--accent);
-      color: var(--accent-ink);
-      font-size: 14px;
-      font-weight: 800;
-      cursor: pointer;
-    }
+    .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+    .field input { width: 100%; padding: 12px; border-radius: 12px; border: 1px solid var(--border); background: #07090d; color: var(--text); font-size: 14px; outline: none; }
+    .btn-submit { width: 100%; padding: 13px; border-radius: 14px; border: none; background: #fff; color: #050608; font-size: 14px; font-weight: 900; cursor: pointer; }
 
     .toast {
-      position: fixed;
-      top: calc(var(--safe-top) + 10px);
-      left: 50%;
+      position: fixed; top: calc(var(--safe-top) + 10px); left: 50%;
       transform: translateX(-50%) translateY(-20px);
-      background: var(--surface-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      padding: 10px 14px;
-      border-radius: 12px;
-      font-size: 13px;
-      font-weight: 600;
-      opacity: 0;
-      pointer-events: none;
-      transition: all 0.2s ease;
-      z-index: 100;
+      background: #1c202a; color: #fff; border: 1px solid rgba(255,255,255,0.14);
+      padding: 10px 14px; border-radius: 12px; font-size: 13px; font-weight: 700;
+      opacity: 0; pointer-events: none; transition: all 0.2s ease; z-index: 100;
     }
-
-    .toast.show {
-      opacity: 1;
-      transform: translateX(-50%) translateY(0);
-    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
   </style>
 </head>
 <body>
@@ -512,15 +235,15 @@
   <div class="container">
     <header class="topbar">
       <div class="profile">
-        <div class="avatar" id="avatarBox">D</div>
+        <div class="avatar" id="avatarBox">UZ</div>
         <div class="profile-meta">
-          <div class="profile-name" id="profileName">Foydalanuvchi</div>
+          <div class="profile-name" id="profileName">shoxruz</div>
           <div class="profile-sub" id="profileHandle">@username</div>
         </div>
       </div>
       <div class="balance-box">
         <span class="balance-text" id="balanceText">0 so'm</span>
-        <button class="topup-btn" id="topupBtn" type="button" title="Balans to'ldirish">+</button>
+        <button class="topup-btn" id="topupBtn" type="button">+</button>
       </div>
     </header>
 
@@ -565,18 +288,14 @@
     </section>
 
     <section class="view" id="view-history">
-      <div class="section-head">
-        <span class="section-title">Buyurtmalar tarixi</span>
-      </div>
-      <div id="historyList">
-        <div class="list-card"><span>Hozircha buyurtmalar yo‘q</span></div>
-      </div>
+      <div class="section-head"><span class="section-title">Buyurtmalar tarixi</span></div>
+      <div id="historyList"><div class="list-card"><span>Hozircha buyurtmalar yo‘q</span></div></div>
     </section>
 
     <section class="view" id="view-profile">
       <div class="list-card">
         <div>
-          <div style="font-weight:700" id="profDetailName">Foydalanuvchi</div>
+          <div style="font-weight:800" id="profDetailName">shoxruz</div>
           <div style="font-size:12px;color:var(--muted)" id="profDetailId">ID: -</div>
         </div>
         <span id="profDetailBalance">0 so'm</span>
@@ -586,7 +305,7 @@
     <section class="view" id="view-ai">
       <div class="list-card">
         <div>
-          <div style="font-weight:700">AI Yordamchi</div>
+          <div style="font-weight:800">AI Yordamchi</div>
           <div style="font-size:12px;color:var(--muted)">Obuna va paketlar bo‘yicha tez yordam</div>
         </div>
       </div>
@@ -627,41 +346,142 @@
       if (!tg) return;
       tg.ready();
       tg.expand();
-      if (typeof tg.requestFullscreen === "function") {
-        try { tg.requestFullscreen(); } catch (_) {}
-      }
-      if (typeof tg.disableVerticalSwipes === "function") {
-        try { tg.disableVerticalSwipes(); } catch (_) {}
-      }
-      if (typeof tg.setHeaderColor === "function") {
-        try { tg.setHeaderColor("#050608"); } catch (_) {}
-      }
-      if (typeof tg.setBackgroundColor === "function") {
-        try { tg.setBackgroundColor("#050608"); } catch (_) {}
-      }
+      try { tg.requestFullscreen?.(); } catch (_) {}
+      try { tg.disableVerticalSwipes?.(); } catch (_) {}
+      try { tg.setHeaderColor?.("#030406"); } catch (_) {}
+      try { tg.setBackgroundColor?.("#030406"); } catch (_) {}
     }
+
+    const POSTERS = {
+      stars: `<svg viewBox="0 0 120 120">
+        <defs><linearGradient id="bgS" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#22459c"/><stop offset="1" stop-color="#0d1736"/></linearGradient><linearGradient id="stY" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffe875"/><stop offset="1" stop-color="#f59e0b"/></linearGradient></defs>
+        <rect width="120" height="120" fill="url(#bgS)"/>
+        <circle cx="60" cy="54" r="38" fill="#60a5fa" opacity="0.22"/>
+        <path d="M60 15l12 24 27 4-20 19 5 27-24-13-24 13 5-27-20-19 27-4z" fill="url(#stY)" stroke="#fff7c2" stroke-width="2"/>
+        <text x="60" y="96" text-anchor="middle" fill="#fff" font-size="14" font-weight="900" font-family="sans-serif">Telegram</text>
+        <text x="60" y="111" text-anchor="middle" fill="#fde68a" font-size="14" font-weight="900" font-family="sans-serif">Stars</text>
+      </svg>`,
+      premium: `<svg viewBox="0 0 120 120">
+        <defs><linearGradient id="bgP" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#3b1d7a"/><stop offset="1" stop-color="#140c2e"/></linearGradient><linearGradient id="prG" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#e879f9"/><stop offset="1" stop-color="#60a5fa"/></linearGradient></defs>
+        <rect width="120" height="120" fill="url(#bgP)"/>
+        <circle cx="60" cy="52" r="38" fill="#c084fc" opacity="0.25"/>
+        <path d="M60 14l13 25 27 4-19 19 5 27-26-14-26 14 5-27-19-19 27-4z" fill="url(#prG)"/>
+        <path d="M40 60l8-14 12 8 12-8 8 14-6 10H46z" fill="#fff" opacity="0.92"/>
+        <text x="60" y="97" text-anchor="middle" fill="#fff" font-size="13" font-weight="900">Telegram</text>
+        <text x="60" y="111" text-anchor="middle" fill="#f5d0fe" font-size="13" font-weight="900">Premium</text>
+      </svg>`,
+      gifts: `<svg viewBox="0 0 120 120">
+        <defs><linearGradient id="bgGi" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#6d2858"/><stop offset="0.55" stop-color="#312e81"/><stop offset="1" stop-color="#111827"/></linearGradient></defs>
+        <rect width="120" height="120" fill="url(#bgGi)"/>
+        <circle cx="60" cy="60" r="36" fill="#f472b6" opacity="0.25"/>
+        <circle cx="60" cy="64" r="24" fill="#fbcfe8"/>
+        <circle cx="42" cy="43" r="10" fill="#f9a8d4"/><circle cx="78" cy="43" r="10" fill="#f9a8d4"/>
+        <circle cx="52" cy="61" r="3.5" fill="#1f2937"/><circle cx="68" cy="61" r="3.5" fill="#1f2937"/>
+        <path d="M51 74c5 5 13 5 18 0" stroke="#be185d" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+        <path d="M40 94c6-12 34-12 40 0z" fill="#ec4899"/>
+      </svg>`,
+      nft: `<svg viewBox="0 0 120 120">
+        <defs><linearGradient id="bgN" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#312e81"/><stop offset="1" stop-color="#0f172a"/></linearGradient></defs>
+        <rect width="120" height="120" fill="url(#bgN)"/>
+        <circle cx="60" cy="54" r="36" fill="#f59e0b" opacity="0.24"/>
+        <path d="M26 76c14-4 28-10 36-22l12 8c-6 14-18 22-36 26z" fill="#fbbf24"/>
+        <ellipse cx="78" cy="56" rx="16" ry="12" fill="#f59e0b"/>
+        <path d="M42 94h36l-8-10H50z" fill="#fde68a"/>
+      </svg>`,
+      acc: `<svg viewBox="0 0 120 120">
+        <defs><linearGradient id="bgA" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#1d4ed8"/><stop offset="1" stop-color="#090d1a"/></linearGradient></defs>
+        <rect width="120" height="120" fill="url(#bgA)"/>
+        <rect x="26" y="34" width="68" height="46" rx="10" fill="#0f172a" stroke="#60a5fa" stroke-width="3"/>
+        <text x="60" y="62" text-anchor="middle" fill="#93c5fd" font-size="11" font-weight="900">+123456789</text>
+        <circle cx="88" cy="84" r="14" fill="#2563eb"/><path d="M82 84l4 4 8-8" stroke="#fff" stroke-width="3" fill="none"/>
+      </svg>`,
+      giveaway: `<svg viewBox="0 0 120 120">
+        <defs><linearGradient id="bgGw" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#78350f"/><stop offset="1" stop-color="#111827"/></linearGradient></defs>
+        <rect width="120" height="120" fill="url(#bgGw)"/>
+        <rect x="22" y="56" width="32" height="32" rx="6" fill="#f59e0b"/>
+        <rect x="66" y="56" width="32" height="32" rx="6" fill="#fbbf24"/>
+        <text x="60" y="42" text-anchor="middle" fill="#fde047" font-size="15" font-weight="900">GIVEAWAY</text>
+      </svg>`,
+      arenda: `<svg viewBox="0 0 120 120">
+        <defs><linearGradient id="bgAr" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#4c1d95"/><stop offset="1" stop-color="#0c0a1d"/></linearGradient></defs>
+        <rect width="120" height="120" fill="url(#bgAr)"/>
+        <polygon points="34,94 60,44 86,94" fill="#7c3aed"/>
+        <rect x="42" y="62" width="36" height="32" rx="6" fill="#a855f7"/>
+        <text x="60" y="36" text-anchor="middle" fill="#f5d0fe" font-size="13" font-weight="900">ARENDA</text>
+      </svg>`,
+      gram: `<svg viewBox="0 0 120 120">
+        <defs><linearGradient id="bgGr" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#0284c7"/><stop offset="1" stop-color="#0f172a"/></linearGradient></defs>
+        <rect width="120" height="120" fill="url(#bgGr)"/>
+        <rect x="14" y="24" width="92" height="72" rx="12" fill="#0369a1" stroke="#7dd3fc" stroke-width="2.5"/>
+        <text x="60" y="58" text-anchor="middle" fill="#fff" font-size="15" font-weight="900">100 GRAM</text>
+        <text x="60" y="77" text-anchor="middle" fill="#bae6fd" font-size="13" font-weight="800">$15.90</text>
+      </svg>`,
+      pubg: `<svg viewBox="0 0 120 120">
+        <defs><linearGradient id="bgPb" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#7c2d12"/><stop offset="1" stop-color="#14110f"/></linearGradient></defs>
+        <rect width="120" height="120" fill="url(#bgPb)"/>
+        <circle cx="60" cy="48" r="24" fill="#d97706" opacity="0.35"/>
+        <path d="M36 96c4-22 44-22 48 0z" fill="#374151"/>
+        <circle cx="60" cy="46" r="15" fill="#fbbf24"/>
+        <rect x="14" y="74" width="92" height="22" rx="5" fill="#111827"/>
+        <text x="60" y="89" text-anchor="middle" fill="#fde047" font-size="10.5" font-weight="900">PUBG MOBILE</text>
+      </svg>`,
+      ff: `<svg viewBox="0 0 120 120">
+        <defs><linearGradient id="bgFf" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#991b1b"/><stop offset="1" stop-color="#170a0d"/></linearGradient></defs>
+        <rect width="120" height="120" fill="url(#bgFf)"/>
+        <path d="M60 18c16 18 32 34 26 60-5 18-19 26-26 26-7 0-21-8-26-26-6-26 10-42 26-60z" fill="#ef4444"/>
+        <text x="60" y="74" text-anchor="middle" fill="#fff" font-size="14" font-weight="900">FREE FIRE</text>
+      </svg>`,
+      ml: `<svg viewBox="0 0 120 120">
+        <defs><linearGradient id="bgMl" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#1e3a8a"/><stop offset="1" stop-color="#3b0764"/></linearGradient></defs>
+        <rect width="120" height="120" fill="url(#bgMl)"/>
+        <polygon points="60,18 98,52 60,102 22,52" fill="#6366f1" opacity="0.55"/>
+        <text x="60" y="66" text-anchor="middle" fill="#fff" font-size="13" font-weight="900">MOBILE</text>
+        <text x="60" y="82" text-anchor="middle" fill="#c4b5fd" font-size="12" font-weight="900">LEGENDS</text>
+      </svg>`,
+      bigo: `<svg viewBox="0 0 120 120">
+        <rect width="120" height="120" fill="#f8fafc"/>
+        <circle cx="60" cy="62" r="34" fill="#e2e8f0"/>
+        <circle cx="46" cy="54" r="5" fill="#0f172a"/><circle cx="74" cy="54" r="5" fill="#0f172a"/>
+        <path d="M51 70c6 7 12 7 18 0" stroke="#0f172a" stroke-width="4" stroke-linecap="round" fill="none"/>
+      </svg>`,
+      eleven: `<svg viewBox="0 0 120 120">
+        <rect width="120" height="120" fill="#f8fafc"/>
+        <rect x="18" y="18" width="84" height="84" rx="18" fill="#090b0f"/>
+        <rect x="44" y="34" width="10" height="52" rx="3" fill="#fff"/>
+        <rect x="66" y="34" width="10" height="52" rx="3" fill="#fff"/>
+      </svg>`,
+      claude: `<svg viewBox="0 0 120 120">
+        <rect width="120" height="120" fill="#f8fafc"/>
+        <path d="M60 22v76M22 60h76M33 33l54 54M87 33L33 87" stroke="#d97757" stroke-width="11" stroke-linecap="round"/>
+      </svg>`,
+      gemini: `<svg viewBox="0 0 120 120">
+        <defs><linearGradient id="gmG" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#3b82f6"/><stop offset="1" stop-color="#ec4899"/></linearGradient></defs>
+        <rect width="120" height="120" fill="#f8fafc"/>
+        <path d="M60 20c4 24 16 36 40 40-24 4-36 16-40 40-4-24-16-36-40-40 24-4 36-16 40-40z" fill="url(#gmG)"/>
+      </svg>`
+    };
 
     const SERVICES = {
       tg: [
-        { id: "tg-stars", name: "Stars", badge: "AVTO", price: "14 000 so'm", emoji: "⭐", frameEmoji: "✨", theme: "theme-gold" },
-        { id: "tg-premium", name: "Premium", badge: "AVTO", price: "45 000 so'm", emoji: "💎", frameEmoji: "👑", theme: "theme-violet" },
-        { id: "tg-gifts", name: "Gifts", badge: "GIFTS", price: "20 000 so'm", emoji: "🎁", frameEmoji: "🎀", theme: "theme-pink" },
-        { id: "tg-nft", name: "NFT Gifts", badge: "NFT", price: "Kelishuv", emoji: "🖼", frameEmoji: "🔮", theme: "theme-cyan" },
-        { id: "tg-acc", name: "TG Account", badge: "GARANT", price: "120 000 so'm", emoji: "📱", frameEmoji: "🛡", theme: "theme-cyan" },
-        { id: "tg-giveaway", name: "Giveaway", badge: "YANGI", price: "95 000 so'm", emoji: "🎉", frameEmoji: "🎊", theme: "theme-gold" },
-        { id: "tg-arenda", name: "NFT Arenda", badge: "ARENDA", price: "35 000 so'm", emoji: "🔑", frameEmoji: "⚡", theme: "theme-violet" },
-        { id: "tg-gram", name: "Gram Card", badge: "AVTO", price: "195 000 so'm", emoji: "💳", frameEmoji: "💠", theme: "theme-cyan" }
+        { id: "tg-stars", name: "Stars", badge: "AVTO", price: "14 000 so'm", art: POSTERS.stars, frame: "linear-gradient(145deg,#fbbf24,#3b82f6)" },
+        { id: "tg-premium", name: "Premium", badge: "AVTO", price: "45 000 so'm", art: POSTERS.premium, frame: "linear-gradient(145deg,#e879f9,#6366f1)" },
+        { id: "tg-gifts", name: "Gifts", badge: "GIFTS", price: "20 000 so'm", art: POSTERS.gifts, frame: "linear-gradient(145deg,#f472b6,#818cf8)" },
+        { id: "tg-nft", name: "NFT Gifts", badge: "NFT", price: "Kelishuv", art: POSTERS.nft, frame: "linear-gradient(145deg,#f59e0b,#6366f1)" },
+        { id: "tg-acc", name: "TG Account", badge: "GARANT", price: "120 000 so'm", art: POSTERS.acc, frame: "linear-gradient(145deg,#38bdf8,#2563eb)" },
+        { id: "tg-giveaway", name: "Giveaway", badge: "YANGI", price: "95 000 so'm", art: POSTERS.giveaway, frame: "linear-gradient(145deg,#facc15,#d97706)" },
+        { id: "tg-arenda", name: "NFT Arenda", badge: "ARENDA", price: "35 000 so'm", art: POSTERS.arenda, frame: "linear-gradient(145deg,#c084fc,#4f46e5)" },
+        { id: "tg-gram", name: "Gram Card", badge: "AVTO", price: "195 000 so'm", art: POSTERS.gram, frame: "linear-gradient(145deg,#38bdf8,#0284c7)" }
       ],
       game: [
-        { id: "g-pubg", name: "PUBG Mobile", badge: "GLOBAL", price: "15 000 so'm", emoji: "🎯", frameEmoji: "🔥", theme: "theme-amber" },
-        { id: "g-ff", name: "Free Fire", badge: "GLOBAL", price: "14 000 so'm", emoji: "🔥", frameEmoji: "⚡", theme: "theme-amber" },
-        { id: "g-ml", name: "Mobile Legends", badge: "GLOBAL", price: "18 000 so'm", emoji: "⚔️", frameEmoji: "🛡", theme: "theme-violet" },
-        { id: "g-bigo", name: "Bigo Live", badge: "BIGO", price: "22 000 so'm", emoji: "📺", frameEmoji: "💖", theme: "theme-pink" }
+        { id: "g-pubg", name: "PUBG Mobile", badge: "GLOBAL", price: "15 000 so'm", art: POSTERS.pubg, frame: "linear-gradient(145deg,#f59e0b,#ea580c)" },
+        { id: "g-ff", name: "Free Fire", badge: "GLOBAL", price: "14 000 so'm", art: POSTERS.ff, frame: "linear-gradient(145deg,#ef4444,#f97316)" },
+        { id: "g-ml", name: "Mobile Legends", badge: "GLOBAL", price: "18 000 so'm", art: POSTERS.ml, frame: "linear-gradient(145deg,#60a5fa,#a855f7)" },
+        { id: "g-bigo", name: "Bigo Live", badge: "BIGO", price: "22 000 so'm", art: POSTERS.bigo, frame: "linear-gradient(145deg,#cbd5e1,#64748b)" }
       ],
       ai: [
-        { id: "ai-eleven", name: "ElevenLabs", badge: "PRO", price: "65 000 so'm", emoji: "🎙", frameEmoji: "🎛", theme: "theme-cyan" },
-        { id: "ai-claude", name: "Claude", badge: "PRO", price: "260 000 so'm", emoji: "✳", frameEmoji: "🧠", theme: "theme-amber" },
-        { id: "ai-gemini", name: "Gemini", badge: "PRO", price: "85 000 so'm", emoji: "✦", frameEmoji: "✨", theme: "theme-violet" }
+        { id: "ai-eleven", name: "ElevenLabs", badge: "PRO", price: "65 000 so'm", art: POSTERS.eleven, frame: "linear-gradient(145deg,#e2e8f0,#475569)" },
+        { id: "ai-claude", name: "Claude", badge: "PRO", price: "260 000 so'm", art: POSTERS.claude, frame: "linear-gradient(145deg,#fb923c,#c2410c)" },
+        { id: "ai-gemini", name: "Gemini", badge: "PRO", price: "85 000 so'm", art: POSTERS.gemini, frame: "linear-gradient(145deg,#60a5fa,#ec4899)" }
       ]
     };
 
@@ -690,7 +510,7 @@
       document.getElementById("profDetailId").textContent = u?.id ? `ID: ${u.id}` : "ID: -";
 
       const box = document.getElementById("avatarBox");
-      const initial = name.trim().charAt(0).toUpperCase() || "D";
+      const initial = name.trim().slice(0, 2).toUpperCase() || "UZ";
       box.textContent = initial;
       if (u?.photo_url) {
         const img = document.createElement("img");
@@ -704,9 +524,7 @@
 
     function renderSection(key, gridId, countId) {
       const all = SERVICES[key] || [];
-      const filtered = all.filter((item) =>
-        !searchQuery || item.name.toLowerCase().includes(searchQuery.toLowerCase())
-      );
+      const filtered = all.filter((item) => !searchQuery || item.name.toLowerCase().includes(searchQuery.toLowerCase()));
       document.getElementById(countId).textContent = `${filtered.length} ta xizmat`;
 
       const list = expanded[key] ? filtered : filtered.slice(0, key === "tg" ? 8 : 4);
@@ -714,24 +532,24 @@
       grid.innerHTML = "";
 
       list.forEach((item) => {
-        const tile = document.createElement("div");
-        tile.className = `tile custom-frame ${item.theme || ""} ${selectedService?.id === item.id ? "selected" : ""}`;
-        tile.innerHTML = `
-          <span class="custom-emoji-badge">${item.frameEmoji || item.emoji}</span>
-          <div class="thumb">
-            <span class="badge">${item.badge}</span>
-            <span class="thumb-emoji">${item.emoji}</span>
+        const card = document.createElement("div");
+        card.className = `poster-card ${selectedService?.id === item.id ? "selected" : ""}`;
+        card.innerHTML = `
+          <div class="poster-frame" style="--frame-grad:${item.frame}">
+            <div class="poster-art">
+              <span class="poster-badge">${item.badge}</span>
+              ${item.art}
+            </div>
           </div>
-          <div class="tile-name">${item.name}</div>
-          <div class="tile-price">${item.price}</div>
+          <div class="poster-label">${item.name}</div>
         `;
-        tile.addEventListener("click", () => {
+        card.addEventListener("click", () => {
           selectedService = item;
           renderAllGrids();
-          document.getElementById("modalTitle").textContent = `${item.emoji} ${item.name} — ${item.price}`;
+          document.getElementById("modalTitle").textContent = `${item.name} — ${item.price}`;
           modalEl.classList.add("open");
         });
-        grid.appendChild(tile);
+        grid.appendChild(card);
       });
     }
 
@@ -743,9 +561,7 @@
 
     async function loadMe() {
       try {
-        const res = await fetch("/api/me", {
-          headers: { "x-telegram-init-data": tg?.initData || "" }
-        });
+        const res = await fetch("/api/me", { headers: { "x-telegram-init-data": tg?.initData || "" } });
         if (!res.ok) return;
         const data = await res.json();
         if (typeof data.balance !== "undefined") {
@@ -756,11 +572,7 @@
       } catch (_) {}
     }
 
-    document.getElementById("searchInput").addEventListener("input", (e) => {
-      searchQuery = e.target.value.trim();
-      renderAllGrids();
-    });
-
+    document.getElementById("searchInput").addEventListener("input", (e) => { searchQuery = e.target.value.trim(); renderAllGrids(); });
     document.querySelectorAll(".more-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         const k = btn.dataset.expand;
@@ -769,7 +581,6 @@
         renderAllGrids();
       });
     });
-
     document.querySelectorAll(".nav-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         const view = btn.dataset.view;
@@ -777,23 +588,14 @@
         document.querySelectorAll(".view").forEach((v) => v.classList.toggle("active", v.id === `view-${view}`));
       });
     });
-
-    document.getElementById("topupBtn").addEventListener("click", () => {
-      toast("Balans to‘ldirish admin/bot orqali amalga oshiriladi");
-    });
-
+    document.getElementById("topupBtn").addEventListener("click", () => toast("Balans to‘ldirish admin/bot orqali amalga oshiriladi"));
     document.getElementById("closeModalBtn").addEventListener("click", () => modalEl.classList.remove("open"));
-    modalEl.addEventListener("click", (e) => {
-      if (e.target === modalEl) modalEl.classList.remove("open");
-    });
+    modalEl.addEventListener("click", (e) => { if (e.target === modalEl) modalEl.classList.remove("open"); });
 
     document.getElementById("submitOrderBtn").addEventListener("click", async (e) => {
       if (!selectedService) return;
       const target = document.getElementById("targetInput").value.trim();
-      if (!target) {
-        toast("Akkount yoki ID kiriting");
-        return;
-      }
+      if (!target) { toast("Akkount yoki ID kiriting"); return; }
       const btn = e.currentTarget;
       btn.disabled = true;
       try {
@@ -815,11 +617,8 @@
         document.getElementById("noteInput").value = "";
         toast("Buyurtma qabul qilindi");
         loadMe();
-      } catch (_) {
-        toast("Xatolik yuz berdi");
-      } finally {
-        btn.disabled = false;
-      }
+      } catch (_) { toast("Xatolik yuz berdi"); }
+      finally { btn.disabled = false; }
     });
 
     initFullscreen();
