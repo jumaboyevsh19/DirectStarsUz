@@ -1,0 +1,1417 @@
+<!DOCTYPE html>
+<html lang="uz" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>DirectStarsUZ — Telegram Mini App</title>
+
+    <!-- Telegram WebApp SDK -->
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        };
+    </script>
+
+    <style>
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+
+        html, body {
+            background-color: #000000;
+            color: #ffffff;
+            font-family: 'Inter', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            overflow-x: clip;
+            max-width: 100%;
+            margin: 0;
+            padding: 0;
+        }
+
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        /* Subtle snow & sparkle particles overlay */
+        #particles-layer {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            max-width: 100%;
+            pointer-events: none;
+            z-index: 1;
+            overflow: hidden;
+        }
+
+        .particle {
+            position: absolute;
+            top: -12px;
+            border-radius: 9999px;
+            animation: fall linear infinite;
+        }
+
+        .particle.snow {
+            background: rgba(255, 255, 255, 0.36);
+        }
+
+        .particle.sparkle {
+            background: rgba(125, 211, 252, 0.55);
+            box-shadow: 0 0 6px rgba(125, 211, 252, 0.45);
+        }
+
+        @keyframes fall {
+            0% {
+                transform: translateY(-12px) translateX(0px) scale(0.9);
+                opacity: 0;
+            }
+            15% {
+                opacity: 0.75;
+            }
+            85% {
+                opacity: 0.45;
+            }
+            100% {
+                transform: translateY(104vh) translateX(18px) scale(1);
+                opacity: 0;
+            }
+        }
+
+        /* Subtle pure-black ambient lighting */
+        .space-ambient {
+            background:
+                radial-gradient(circle at 15% 0%, rgba(59, 130, 246, 0.08) 0%, transparent 45%),
+                radial-gradient(circle at 88% 22%, rgba(168, 85, 247, 0.08) 0%, transparent 42%),
+                radial-gradient(circle at 50% 85%, rgba(245, 158, 11, 0.05) 0%, transparent 48%);
+        }
+
+        /* Centered, straight mobile modal / bottom-sheet alignment */
+        .app-modal-backdrop {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            max-width: 100%;
+            z-index: 50;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            padding: 12px;
+            background-color: rgba(0, 0, 0, 0.78);
+            backdrop-filter: blur(6px);
+            overflow-x: hidden;
+        }
+
+        .app-modal-backdrop.hidden {
+            display: none;
+        }
+
+        .app-modal-sheet {
+            width: 100%;
+            max-width: 460px;
+            margin: 0 auto;
+            max-height: 86dvh;
+            overflow-x: hidden;
+            overflow-y: auto;
+            background-color: #09090d;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 26px;
+            padding: 18px;
+            position: relative;
+            z-index: 10;
+            animation: sheetUp 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes sheetUp {
+            from {
+                transform: translateY(24px);
+                opacity: 0.5;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        @keyframes popIn {
+            from {
+                opacity: 0;
+                transform: translateY(-6px) scale(0.96);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .animate-pop-in {
+            animation: popIn 0.2s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="bg-black text-white min-h-screen flex justify-center relative overflow-x-clip max-w-full">
+
+    <!-- Subtle Snow & Sparkle Overlay -->
+    <div id="particles-layer" aria-hidden="true"></div>
+
+    <!-- Main Mobile Mini App Container -->
+    <div class="w-full max-w-md min-h-screen relative z-10 flex flex-col space-ambient bg-black/95 overflow-x-clip">
+
+        <!-- Sticky Top Header: Profile Pill + Search Bar -->
+        <header class="px-3.5 pt-3.5 pb-2 space-y-2.5 sticky top-0 z-30 bg-black/85 backdrop-blur-xl border-b border-white/[0.05]">
+            <!-- Top Profile Pill Bar -->
+            <div class="flex items-center justify-between gap-2 bg-white/[0.06] border border-white/[0.1] rounded-2xl px-3 py-2.5 backdrop-blur-md min-w-0">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <!-- Telegram Profile Avatar with automatic fallback -->
+                    <div class="relative w-10 h-10 rounded-xl bg-gradient-to-br from-sky-500 via-blue-600 to-indigo-700 flex items-center justify-center shrink-0 border border-white/20 shadow-lg shadow-sky-500/15 overflow-hidden">
+                        <span id="header-avatar-fallback" class="text-xs font-black text-white tracking-tight select-none">DU</span>
+                        <img
+                            id="header-avatar-img"
+                            src=""
+                            alt="Profil rasmi"
+                            class="hidden w-full h-full object-cover absolute inset-0"
+                            onload="handleAvatarLoad('header')"
+                            onerror="handleAvatarError('header')"
+                        >
+                    </div>
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-1.5 min-w-0">
+                            <span id="header-user-name" class="font-bold text-[14px] text-white leading-tight truncate">Foydalanuvchi</span>
+                            <span id="mode-badge" class="text-[9px] font-extrabold uppercase px-1.5 py-0.5 rounded-full bg-white/10 text-zinc-300 border border-white/10 shrink-0">Demo</span>
+                        </div>
+                        <div id="header-user-handle" class="text-[12px] text-zinc-400 leading-tight truncate mt-0.5">@directstars_uz</div>
+                    </div>
+                </div>
+
+                <!-- Balance + '+' Top-up Button -->
+                <button
+                    type="button"
+                    onclick="openTopUpModal()"
+                    class="flex items-center gap-2 bg-black/80 border border-white/[0.14] rounded-full pl-3 pr-1.5 py-1.5 hover:bg-white/[0.08] transition active:scale-95 shrink-0"
+                    aria-label="Balansni to'ldirish"
+                >
+                    <span id="header-balance" class="text-[12.5px] font-extrabold text-white whitespace-nowrap">0 so'm</span>
+                    <span class="w-7 h-7 rounded-full bg-white text-black flex items-center justify-center shadow">
+                        <i data-lucide="plus" class="w-4 h-4 stroke-[2.5]"></i>
+                    </span>
+                </button>
+            </div>
+
+            <!-- Live Search Bar -->
+            <div id="search-container" class="relative w-full">
+                <i data-lucide="search" class="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                <input
+                    id="search-input"
+                    type="text"
+                    oninput="handleSearchInput(this.value)"
+                    placeholder="Xizmat qidirish"
+                    class="w-full bg-white/[0.06] border border-white/[0.09] rounded-2xl pl-10 pr-9 py-2.5 text-[13.5px] text-white placeholder-zinc-500 focus:outline-none focus:border-white/25 focus:bg-white/[0.08] transition"
+                >
+                <button
+                    id="clear-search-btn"
+                    type="button"
+                    onclick="clearSearch()"
+                    class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-white/10 text-zinc-300 hover:text-white flex items-center justify-center"
+                    aria-label="Qidiruvni tozalash"
+                >
+                    <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- Dynamic Content Area -->
+        <main id="app-content" class="flex-1 px-3.5 pt-2.5 pb-28 space-y-6 w-full"></main>
+
+        <!-- Floating Bottom Navigation Pill Bar -->
+        <div class="fixed bottom-3 left-0 right-0 z-40 px-3 pointer-events-none flex justify-center">
+            <nav
+                aria-label="Asosiy menyu"
+                class="pointer-events-auto w-full max-w-[424px] bg-zinc-900/85 backdrop-blur-2xl border border-white/[0.12] rounded-[28px] p-1.5 flex items-center justify-between shadow-[0_14px_42px_rgba(0,0,0,0.92)]"
+            >
+                <button type="button" data-nav="home" onclick="switchTab('home')" class="nav-tab flex-1 flex flex-col items-center justify-center gap-1 py-2.5 rounded-[22px] transition-all duration-200 bg-white text-black shadow min-w-0">
+                    <i data-lucide="home" class="w-4 h-4 stroke-[2.2]"></i>
+                    <span class="text-[11px] font-bold leading-none truncate">Bosh sahifa</span>
+                </button>
+                <button type="button" data-nav="history" onclick="switchTab('history')" class="nav-tab flex-1 flex flex-col items-center justify-center gap-1 py-2.5 rounded-[22px] transition-all duration-200 text-zinc-400 hover:text-white min-w-0">
+                    <i data-lucide="clock" class="w-4 h-4 stroke-[2]"></i>
+                    <span class="text-[11px] font-semibold leading-none truncate">Tarix</span>
+                </button>
+                <button type="button" data-nav="profile" onclick="switchTab('profile')" class="nav-tab flex-1 flex flex-col items-center justify-center gap-1 py-2.5 rounded-[22px] transition-all duration-200 text-zinc-400 hover:text-white min-w-0">
+                    <i data-lucide="user" class="w-4 h-4 stroke-[2]"></i>
+                    <span class="text-[11px] font-semibold leading-none truncate">Profil</span>
+                </button>
+                <button type="button" data-nav="ai" onclick="switchTab('ai')" class="nav-tab flex-1 flex flex-col items-center justify-center gap-1 py-2.5 rounded-[22px] transition-all duration-200 text-zinc-400 hover:text-white min-w-0">
+                    <i data-lucide="sparkles" class="w-4 h-4 stroke-[2]"></i>
+                    <span class="text-[11px] font-semibold leading-none truncate">AI</span>
+                </button>
+            </nav>
+        </div>
+
+        <!-- Order Modal / Centered Mobile Sheet -->
+        <div id="order-modal" class="app-modal-backdrop hidden" role="dialog" aria-modal="true" onclick="handleBackdropClick(event, 'order')">
+            <div id="order-modal-content" class="app-modal-sheet" onclick="event.stopPropagation()"></div>
+        </div>
+
+        <!-- Balance Top-Up Modal / Centered Mobile Sheet -->
+        <div id="topup-modal" class="app-modal-backdrop hidden" role="dialog" aria-modal="true" onclick="handleBackdropClick(event, 'topup')">
+            <div class="app-modal-sheet" onclick="event.stopPropagation()">
+                <div class="w-10 h-1 bg-zinc-700 rounded-full mx-auto mb-4"></div>
+
+                <div class="flex items-center justify-between gap-2 mb-1">
+                    <h3 class="text-lg font-extrabold text-white">Balansni to'ldirish</h3>
+                    <button type="button" onclick="closeTopUpModal()" class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-zinc-300 hover:text-white shrink-0">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                </div>
+                <p class="text-xs text-zinc-400 mb-4">Qulay usulni tanlang va summani kiriting</p>
+
+                <!-- Payment Methods -->
+                <div class="grid grid-cols-3 gap-2 mb-4">
+                    <button type="button" data-method="Telegram Stars" onclick="selectPaymentMethod('Telegram Stars')" class="pay-method-btn p-3 rounded-2xl border border-white bg-white/10 flex flex-col items-center gap-1.5 transition min-w-0">
+                        <span class="w-8 h-8 rounded-xl bg-amber-400/20 text-amber-300 flex items-center justify-center">
+                            <i data-lucide="star" class="w-4 h-4 fill-amber-300"></i>
+                        </span>
+                        <span class="text-[11px] font-bold text-white text-center leading-tight">TG Stars</span>
+                    </button>
+                    <button type="button" data-method="Karta / Click / Payme" onclick="selectPaymentMethod('Karta / Click / Payme')" class="pay-method-btn p-3 rounded-2xl border border-white/10 bg-zinc-900/80 flex flex-col items-center gap-1.5 transition min-w-0">
+                        <span class="w-8 h-8 rounded-xl bg-sky-500/20 text-sky-400 flex items-center justify-center">
+                            <i data-lucide="credit-card" class="w-4 h-4"></i>
+                        </span>
+                        <span class="text-[11px] font-bold text-zinc-300 text-center leading-tight">Click / Payme</span>
+                    </button>
+                    <button type="button" data-method="Admin orqali" onclick="selectPaymentMethod('Admin orqali')" class="pay-method-btn p-3 rounded-2xl border border-white/10 bg-zinc-900/80 flex flex-col items-center gap-1.5 transition min-w-0">
+                        <span class="w-8 h-8 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center">
+                            <i data-lucide="shield-check" class="w-4 h-4"></i>
+                        </span>
+                        <span class="text-[11px] font-bold text-zinc-300 text-center leading-tight">Admin / Chek</span>
+                    </button>
+                </div>
+
+                <!-- Amount Input -->
+                <label for="topup-amount-input" class="block text-xs font-semibold text-zinc-400 mb-1.5">Summa (so'm)</label>
+                <input
+                    id="topup-amount-input"
+                    type="number"
+                    value="50000"
+                    min="5000"
+                    step="5000"
+                    class="w-full bg-zinc-900 border border-white/10 rounded-2xl px-4 py-3 text-white font-extrabold text-base focus:outline-none focus:border-white/30 mb-2.5"
+                >
+
+                <!-- Quick Amounts -->
+                <div class="grid grid-cols-4 gap-2 mb-4">
+                    <button type="button" onclick="setQuickTopUp(20000)" class="py-2 rounded-xl bg-zinc-900 border border-white/10 text-[11px] font-bold text-zinc-200 hover:bg-zinc-800 transition">20 000</button>
+                    <button type="button" onclick="setQuickTopUp(50000)" class="py-2 rounded-xl bg-zinc-900 border border-white/10 text-[11px] font-bold text-zinc-200 hover:bg-zinc-800 transition">50 000</button>
+                    <button type="button" onclick="setQuickTopUp(100000)" class="py-2 rounded-xl bg-zinc-900 border border-white/10 text-[11px] font-bold text-zinc-200 hover:bg-zinc-800 transition">100 000</button>
+                    <button type="button" onclick="setQuickTopUp(250000)" class="py-2 rounded-xl bg-zinc-900 border border-white/10 text-[11px] font-bold text-zinc-200 hover:bg-zinc-800 transition">250 000</button>
+                </div>
+
+                <!-- Payment Method Info Box -->
+                <div id="topup-method-info" class="bg-white/[0.04] border border-white/[0.08] rounded-2xl p-3 text-[11.5px] text-zinc-300 leading-relaxed mb-4 break-words"></div>
+
+                <button
+                    type="button"
+                    onclick="confirmTopUp()"
+                    class="w-full bg-white text-black font-extrabold py-3.5 rounded-2xl hover:bg-zinc-200 transition active:scale-[0.98]"
+                >
+                    Balansni to'ldirishni tasdiqlash
+                </button>
+            </div>
+        </div>
+
+        <!-- Custom Toast / Message Box (never using alert()) -->
+        <div id="toast-box" class="fixed top-4 left-0 right-0 z-[60] hidden px-4 pointer-events-none flex justify-center">
+            <div class="pointer-events-auto max-w-sm w-full bg-zinc-900/95 border border-white/15 backdrop-blur-xl shadow-2xl rounded-2xl px-4 py-2.5 flex items-center gap-2.5 animate-pop-in">
+                <span id="toast-icon" class="text-sm shrink-0">✨</span>
+                <span id="toast-message" class="text-xs font-semibold text-white break-words"></span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // =========================================================================
+        // 1. SUBTLE SNOW & SPARKLE PARTICLES OVERLAY
+        // =========================================================================
+        (function initParticles() {
+            const layer = document.getElementById('particles-layer');
+            if (!layer) return;
+
+            const total = 26;
+            for (let i = 0; i < total; i++) {
+                const el = document.createElement('div');
+                const isSparkle = i % 4 === 0;
+                el.className = `particle ${isSparkle ? 'sparkle' : 'snow'}`;
+
+                const size = isSparkle ? (Math.random() * 2.2 + 1.5) : (Math.random() * 2.6 + 1);
+                el.style.width = `${size}px`;
+                el.style.height = `${size}px`;
+                el.style.left = `${(Math.random() * 96).toFixed(2)}%`;
+                el.style.animationDuration = `${(Math.random() * 11 + 10).toFixed(2)}s`;
+                el.style.animationDelay = `-${(Math.random() * 12).toFixed(2)}s`;
+
+                layer.appendChild(el);
+            }
+        })();
+
+        // =========================================================================
+        // 2. CATALOG DATA (TELEGRAM, GAME DONAT, AI & SMM SHOP)
+        // =========================================================================
+        const CATEGORIES = [
+            {
+                id: 'telegram',
+                title: 'TELEGRAM XIZMATLARI',
+                countLabel: '8 ta xizmat',
+                cardStyle: 'dark',
+                items: [
+                    {
+                        id: 'tg-stars',
+                        name: 'STARS',
+                        badge: 'AVTO',
+                        icon: 'star',
+                        gradient: 'from-amber-400 via-orange-500 to-yellow-600',
+                        targetLabel: 'Telegram @username',
+                        targetPlaceholder: '@username',
+                        packages: [
+                            { label: '50 Stars', amount: 50, price: 14500 },
+                            { label: '100 Stars', amount: 100, price: 27500 },
+                            { label: '250 Stars', amount: 250, price: 66000 },
+                            { label: '500 Stars', amount: 500, price: 128000 }
+                        ]
+                    },
+                    {
+                        id: 'tg-premium',
+                        name: 'PREMIUM',
+                        badge: 'AVTO',
+                        icon: 'crown',
+                        gradient: 'from-violet-500 via-purple-600 to-indigo-700',
+                        targetLabel: 'Telegram @username',
+                        targetPlaceholder: '@username',
+                        packages: [
+                            { label: '1 oylik', amount: 1, price: 43000 },
+                            { label: '3 oylik', amount: 3, price: 148000 },
+                            { label: '6 oylik', amount: 6, price: 215000 },
+                            { label: '12 oylik', amount: 12, price: 375000 }
+                        ]
+                    },
+                    {
+                        id: 'tg-gifts',
+                        name: 'GIFTS',
+                        badge: 'GIFTS',
+                        icon: 'gift',
+                        gradient: 'from-pink-400 via-rose-500 to-fuchsia-600',
+                        targetLabel: 'Qabul qiluvchi @username',
+                        targetPlaceholder: '@username',
+                        packages: [
+                            { label: 'Ayiqcha / Yurak', amount: 1, price: 16000 },
+                            { label: 'Gul guldastasi', amount: 1, price: 26000 },
+                            { label: 'Raketa / Tort', amount: 1, price: 38000 },
+                            { label: "VIP Sovg'a to'plami", amount: 3, price: 95000 }
+                        ]
+                    },
+                    {
+                        id: 'tg-nft-gifts',
+                        name: 'NFT GIFTS',
+                        badge: 'NFT',
+                        icon: 'gem',
+                        gradient: 'from-cyan-400 via-blue-500 to-indigo-600',
+                        targetLabel: 'Telegram @username',
+                        targetPlaceholder: '@username',
+                        packages: [
+                            { label: 'Oddiy NFT Gift', amount: 1, price: 185000 },
+                            { label: 'Nodir NFT Gift', amount: 1, price: 420000 },
+                            { label: 'Kolleksiya NFT', amount: 1, price: 960000 }
+                        ]
+                    },
+                    {
+                        id: 'tg-account',
+                        name: 'TG ACCOUNT',
+                        badge: 'GARANT',
+                        icon: 'shield-check',
+                        gradient: 'from-emerald-400 via-teal-500 to-cyan-700',
+                        targetLabel: 'Aloqa uchun @username',
+                        targetPlaceholder: '@username',
+                        packages: [
+                            { label: 'Yangi akkaunt (UZ)', amount: 1, price: 36000 },
+                            { label: 'Eski akkaunt (2022)', amount: 1, price: 88000 },
+                            { label: 'Premium akkaunt', amount: 1, price: 150000 }
+                        ]
+                    },
+                    {
+                        id: 'tg-giveaway',
+                        name: 'GIVEAWAY',
+                        badge: 'YANGI',
+                        icon: 'party-popper',
+                        gradient: 'from-orange-400 via-amber-500 to-rose-600',
+                        targetLabel: 'Kanal havolasi (@kanal)',
+                        targetPlaceholder: '@kanal_nomi',
+                        packages: [
+                            { label: "5 ta o'rin (Boost)", amount: 5, price: 215000 },
+                            { label: "10 ta o'rin (Stars)", amount: 10, price: 290000 },
+                            { label: "25 ta o'rin (Katta)", amount: 25, price: 670000 }
+                        ]
+                    },
+                    {
+                        id: 'tg-nft-arenda',
+                        name: 'NFT ARENDA',
+                        badge: 'ARENDA',
+                        icon: 'key-round',
+                        gradient: 'from-fuchsia-500 via-purple-600 to-slate-900',
+                        targetLabel: 'Telegram @username',
+                        targetPlaceholder: '@username',
+                        packages: [
+                            { label: '7 kunlik ijara', amount: 7, price: 95000 },
+                            { label: '14 kunlik ijara', amount: 14, price: 175000 },
+                            { label: '30 kunlik ijara', amount: 30, price: 320000 }
+                        ]
+                    },
+                    {
+                        id: 'tg-gram-card',
+                        name: 'GRAM CARD',
+                        badge: 'AVTO',
+                        icon: 'credit-card',
+                        gradient: 'from-sky-400 via-blue-600 to-indigo-900',
+                        targetLabel: 'Telegram @username yoki Email',
+                        targetPlaceholder: '@username',
+                        packages: [
+                            { label: '100 GRAM Card', amount: 100, price: 198000 },
+                            { label: '250 GRAM Card', amount: 250, price: 485000 },
+                            { label: '500 GRAM Card', amount: 500, price: 950000 }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 'games',
+                title: 'GAME DONAT',
+                countLabel: "4 ta o'yin",
+                cardStyle: 'dark',
+                items: [
+                    {
+                        id: 'game-pubg',
+                        name: 'PUBG MOBILE',
+                        badge: 'GLOBAL',
+                        icon: 'crosshair',
+                        gradient: 'from-amber-500 via-orange-600 to-stone-900',
+                        targetLabel: 'PUBG Mobile Player ID',
+                        targetPlaceholder: '5123456789',
+                        packages: [
+                            { label: '60 UC', amount: 60, price: 13500 },
+                            { label: '325 UC', amount: 325, price: 65000 },
+                            { label: '660 UC', amount: 660, price: 127000 },
+                            { label: '1800 UC', amount: 1800, price: 320000 }
+                        ]
+                    },
+                    {
+                        id: 'game-ff',
+                        name: 'FREE FIRE',
+                        badge: 'GLOBAL',
+                        icon: 'flame',
+                        gradient: 'from-red-500 via-orange-600 to-rose-950',
+                        targetLabel: 'Free Fire UID',
+                        targetPlaceholder: '1987654321',
+                        packages: [
+                            { label: '110 Olmos', amount: 110, price: 14500 },
+                            { label: '341 Olmos', amount: 341, price: 40000 },
+                            { label: '572 Olmos', amount: 572, price: 65000 },
+                            { label: '1060 Olmos', amount: 1060, price: 129000 }
+                        ]
+                    },
+                    {
+                        id: 'game-mlbb',
+                        name: 'MOBILE LEGENDS',
+                        badge: 'GLOBAL',
+                        icon: 'swords',
+                        gradient: 'from-blue-500 via-indigo-600 to-purple-950',
+                        targetLabel: 'User ID va Zone ID',
+                        targetPlaceholder: '12345678 (2345)',
+                        packages: [
+                            { label: '86 Diamond', amount: 86, price: 19500 },
+                            { label: '172 Diamond', amount: 172, price: 38000 },
+                            { label: '344 Diamond', amount: 344, price: 74000 },
+                            { label: 'Weekly Pass', amount: 1, price: 25000 }
+                        ]
+                    },
+                    {
+                        id: 'game-bigo',
+                        name: 'BIGO LIVE',
+                        badge: 'BIGO',
+                        icon: 'video',
+                        gradient: 'from-teal-400 via-cyan-600 to-blue-900',
+                        targetLabel: 'Bigo ID',
+                        targetPlaceholder: '908172635',
+                        packages: [
+                            { label: '100 Diamonds', amount: 100, price: 28000 },
+                            { label: '250 Diamonds', amount: 250, price: 68000 },
+                            { label: '500 Diamonds', amount: 500, price: 134000 }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 'ai_smm',
+                title: 'AI & SMM SHOP',
+                countLabel: '4 ta xizmat',
+                cardStyle: 'light',
+                items: [
+                    {
+                        id: 'ai-gemini',
+                        name: 'GEMINI PRO',
+                        badge: 'PRO',
+                        icon: 'sparkles',
+                        lightGradient: 'from-white via-indigo-50 to-sky-100',
+                        lightIconColor: 'text-indigo-600',
+                        targetLabel: 'Google Email (Gmail)',
+                        targetPlaceholder: 'foydalanuvchi@gmail.com',
+                        packages: [
+                            { label: '1 oylik obuna', amount: 1, price: 89000 },
+                            { label: '3 oylik obuna', amount: 3, price: 245000 },
+                            { label: '12 oylik obuna', amount: 12, price: 890000 }
+                        ]
+                    },
+                    {
+                        id: 'ai-elevenlabs',
+                        name: 'ELEVENLABS',
+                        badge: 'PRO',
+                        icon: 'mic',
+                        lightGradient: 'from-white via-zinc-100 to-slate-200',
+                        lightIconColor: 'text-zinc-900',
+                        targetLabel: 'ElevenLabs Email',
+                        targetPlaceholder: 'foydalanuvchi@gmail.com',
+                        packages: [
+                            { label: 'Starter (1 oy)', amount: 1, price: 75000 },
+                            { label: 'Creator (1 oy)', amount: 1, price: 285000 }
+                        ]
+                    },
+                    {
+                        id: 'ai-claude',
+                        name: 'CLAUDE',
+                        badge: 'PRO',
+                        icon: 'cpu',
+                        lightGradient: 'from-white via-orange-50 to-amber-100',
+                        lightIconColor: 'text-orange-600',
+                        targetLabel: 'Claude Email',
+                        targetPlaceholder: 'foydalanuvchi@gmail.com',
+                        packages: [
+                            { label: 'Claude Pro (1 oy)', amount: 1, price: 245000 },
+                            { label: 'Claude Pro (3 oy)', amount: 3, price: 690000 }
+                        ]
+                    },
+                    {
+                        id: 'smm-boost',
+                        name: 'SMM BOOST',
+                        badge: 'AVTO',
+                        icon: 'trending-up',
+                        lightGradient: 'from-white via-emerald-50 to-teal-100',
+                        lightIconColor: 'text-emerald-600',
+                        targetLabel: 'Kanal / Post havolasi',
+                        targetPlaceholder: 'https://t.me/kanal/10',
+                        packages: [
+                            { label: '1 000 Obunachi', amount: 1000, price: 19000 },
+                            { label: "5 000 Ko'rish", amount: 5000, price: 7500 },
+                            { label: '1 000 Reaksiya', amount: 1000, price: 8500 }
+                        ]
+                    }
+                ]
+            }
+        ];
+
+        // =========================================================================
+        // 3. TELEGRAM WEBAPP & STATE MANAGEMENT
+        // =========================================================================
+        const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+        const tgUnsafeUser = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) ? tg.initDataUnsafe.user : null;
+        const hasTelegramInitData = Boolean(tg && typeof tg.initData === 'string' && tg.initData.length > 0);
+
+        if (tg) {
+            try {
+                tg.ready();
+                tg.expand();
+                if (typeof tg.setHeaderColor === 'function') tg.setHeaderColor('#000000');
+                if (typeof tg.setBackgroundColor === 'function') tg.setBackgroundColor('#000000');
+            } catch (e) {
+                console.warn('Telegram WebApp init warning:', e);
+            }
+        }
+
+        const appState = {
+            activeTab: 'home',
+            searchQuery: '',
+            isLiveBackend: hasTelegramInitData,
+            avatarBroken: false,
+            user: {
+                telegram_id: (tgUnsafeUser && tgUnsafeUser.id) || 100001,
+                full_name: (tgUnsafeUser && [tgUnsafeUser.first_name, tgUnsafeUser.last_name].filter(Boolean).join(' ')) || 'Foydalanuvchi',
+                username: (tgUnsafeUser && tgUnsafeUser.username) || 'directstars_uz',
+                photo_url: (tgUnsafeUser && tgUnsafeUser.photo_url) || '',
+                balance: 75000
+            },
+            orders: [
+                {
+                    id: 1042,
+                    service: 'STARS — 100 Stars',
+                    target: '@directstars_uz',
+                    amount: 100,
+                    price: 27500,
+                    status: 'done',
+                    created_at: 'Bugun, 21:15'
+                },
+                {
+                    id: 1041,
+                    service: 'GEMINI PRO — 1 oylik obuna',
+                    target: 'user@gmail.com',
+                    amount: 1,
+                    price: 89000,
+                    status: 'done',
+                    created_at: 'Kecha, 16:40'
+                }
+            ],
+            selectedService: null,
+            selectedPackageIndex: 0,
+            selectedPaymentMethod: 'Telegram Stars'
+        };
+
+        // =========================================================================
+        // 4. FORMATTERS, AVATAR & UI HELPERS
+        // =========================================================================
+        function formatSom(amount) {
+            const num = Number(amount || 0);
+            return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + " so'm";
+        }
+
+        function getInitials(name) {
+            const parts = String(name || 'DU').trim().split(/\s+/).filter(Boolean);
+            if (parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase();
+            if (parts.length === 1 && parts[0].length >= 2) return parts[0].slice(0, 2).toUpperCase();
+            return 'DU';
+        }
+
+        function handleAvatarLoad(scope) {
+            appState.avatarBroken = false;
+            if (scope === 'header') {
+                const img = document.getElementById('header-avatar-img');
+                const fb = document.getElementById('header-avatar-fallback');
+                if (img) img.classList.remove('hidden');
+                if (fb) fb.classList.add('hidden');
+            } else if (scope === 'profile') {
+                const img = document.getElementById('profile-avatar-img');
+                const fb = document.getElementById('profile-avatar-fallback');
+                if (img) img.classList.remove('hidden');
+                if (fb) fb.classList.add('hidden');
+            }
+        }
+
+        function handleAvatarError(scope) {
+            appState.avatarBroken = true;
+            if (scope === 'header') {
+                const img = document.getElementById('header-avatar-img');
+                const fb = document.getElementById('header-avatar-fallback');
+                if (img) {
+                    img.classList.add('hidden');
+                    img.removeAttribute('src');
+                }
+                if (fb) fb.classList.remove('hidden');
+            } else if (scope === 'profile') {
+                const img = document.getElementById('profile-avatar-img');
+                const fb = document.getElementById('profile-avatar-fallback');
+                if (img) {
+                    img.classList.add('hidden');
+                    img.removeAttribute('src');
+                }
+                if (fb) fb.classList.remove('hidden');
+            }
+        }
+
+        function syncAvatarElements() {
+            const initials = getInitials(appState.user.full_name);
+            const photoUrl = (appState.user.photo_url || '').trim();
+
+            const headerFb = document.getElementById('header-avatar-fallback');
+            const headerImg = document.getElementById('header-avatar-img');
+            if (headerFb) headerFb.textContent = initials;
+
+            if (headerImg) {
+                if (photoUrl && !appState.avatarBroken) {
+                    if (headerImg.getAttribute('src') !== photoUrl) {
+                        headerImg.setAttribute('src', photoUrl);
+                    }
+                    headerImg.classList.remove('hidden');
+                    if (headerFb) headerFb.classList.add('hidden');
+                } else {
+                    headerImg.classList.add('hidden');
+                    if (headerFb) headerFb.classList.remove('hidden');
+                }
+            }
+
+            const profileFb = document.getElementById('profile-avatar-fallback');
+            const profileImg = document.getElementById('profile-avatar-img');
+            if (profileFb) profileFb.textContent = initials;
+
+            if (profileImg) {
+                if (photoUrl && !appState.avatarBroken) {
+                    if (profileImg.getAttribute('src') !== photoUrl) {
+                        profileImg.setAttribute('src', photoUrl);
+                    }
+                    profileImg.classList.remove('hidden');
+                    if (profileFb) profileFb.classList.add('hidden');
+                } else {
+                    profileImg.classList.add('hidden');
+                    if (profileFb) profileFb.classList.remove('hidden');
+                }
+            }
+        }
+
+        function showToast(message, icon = '✨') {
+            const box = document.getElementById('toast-box');
+            document.getElementById('toast-icon').textContent = icon;
+            document.getElementById('toast-message').textContent = message;
+            box.classList.remove('hidden');
+
+            clearTimeout(showToast._timer);
+            showToast._timer = setTimeout(() => {
+                box.classList.add('hidden');
+            }, 2900);
+        }
+
+        function findServiceById(serviceId) {
+            for (const cat of CATEGORIES) {
+                const found = cat.items.find((item) => item.id === serviceId);
+                if (found) return found;
+            }
+            return null;
+        }
+
+        function updateHeaderUI() {
+            document.getElementById('header-user-name').textContent = appState.user.full_name || 'Foydalanuvchi';
+            const handle = appState.user.username ? `@${appState.user.username}` : `ID: ${appState.user.telegram_id}`;
+            document.getElementById('header-user-handle').textContent = handle;
+            document.getElementById('header-balance').textContent = formatSom(appState.user.balance);
+
+            const badge = document.getElementById('mode-badge');
+            if (appState.isLiveBackend) {
+                badge.textContent = 'LIVE';
+                badge.className = 'text-[9px] font-extrabold uppercase px-1.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 shrink-0';
+            } else {
+                badge.textContent = 'DEMO';
+                badge.className = 'text-[9px] font-extrabold uppercase px-1.5 py-0.5 rounded-full bg-white/10 text-zinc-300 border border-white/10 shrink-0';
+            }
+
+            syncAvatarElements();
+        }
+
+        // =========================================================================
+        // 5. NODE.JS BACKEND API INTEGRATION (GET /api/me & POST /api/order)
+        // =========================================================================
+        async function fetchMeFromBackend() {
+            if (!hasTelegramInitData) {
+                appState.isLiveBackend = false;
+                updateHeaderUI();
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/me', {
+                    method: 'GET',
+                    headers: {
+                        'x-telegram-init-data': (tg && tg.initData) || ''
+                    }
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}`);
+                }
+
+                const data = await response.json();
+                if (data.user) {
+                    appState.user = {
+                        ...appState.user,
+                        ...data.user,
+                        full_name: data.user.full_name || appState.user.full_name,
+                        username: data.user.username || appState.user.username,
+                        photo_url: data.user.photo_url || appState.user.photo_url || '',
+                        balance: Number(data.user.balance ?? appState.user.balance ?? 0)
+                    };
+                }
+                if (Array.isArray(data.orders)) {
+                    appState.orders = data.orders;
+                }
+                appState.isLiveBackend = true;
+                updateHeaderUI();
+                renderCurrentView();
+            } catch (error) {
+                console.error('GET /api/me xatoligi, demo rejimiga o‘tildi:', error);
+                appState.isLiveBackend = false;
+                updateHeaderUI();
+            }
+        }
+
+        async function submitOrderToBackend(payload) {
+            if (!hasTelegramInitData) {
+                if (appState.user.balance < payload.price) {
+                    return { ok: false, error: "Balansda mablag' yetarli emas! Hisobni to'ldiring." };
+                }
+
+                appState.user.balance -= payload.price;
+                const demoOrderId = Math.floor(1050 + Math.random() * 8900);
+                appState.orders.unshift({
+                    id: demoOrderId,
+                    service: payload.service,
+                    target: payload.target,
+                    amount: payload.amount,
+                    price: payload.price,
+                    status: 'pending',
+                    created_at: 'Hozirgina'
+                });
+
+                return { ok: true, orderId: demoOrderId };
+            }
+
+            try {
+                const response = await fetch('/api/order', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'x-telegram-init-data': (tg && tg.initData) || ''
+                    },
+                    body: JSON.stringify(payload)
+                });
+
+                const data = await response.json();
+                if (!response.ok) {
+                    return { ok: false, error: data.error || "Buyurtma yuborishda xatolik yuz berdi" };
+                }
+
+                await fetchMeFromBackend();
+                return { ok: true, orderId: data.orderId };
+            } catch (error) {
+                console.error('POST /api/order xatoligi:', error);
+                return { ok: false, error: "Server bilan aloqa uzildi" };
+            }
+        }
+
+        // =========================================================================
+        // 6. VIEW RENDERERS (BOSH SAHIFA, TARIX, PROFIL, AI)
+        // =========================================================================
+        function switchTab(tabName) {
+            appState.activeTab = tabName;
+
+            document.querySelectorAll('.nav-tab').forEach((btn) => {
+                const isActive = btn.dataset.nav === tabName;
+                btn.className = isActive
+                    ? 'nav-tab flex-1 flex flex-col items-center justify-center gap-1 py-2.5 rounded-[22px] transition-all duration-200 bg-white text-black shadow min-w-0'
+                    : 'nav-tab flex-1 flex flex-col items-center justify-center gap-1 py-2.5 rounded-[22px] transition-all duration-200 text-zinc-400 hover:text-white min-w-0';
+            });
+
+            const searchBox = document.getElementById('search-container');
+            searchBox.classList.toggle('hidden', tabName !== 'home');
+
+            renderCurrentView();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function handleSearchInput(value) {
+            appState.searchQuery = value;
+            document.getElementById('clear-search-btn').classList.toggle('hidden', !value.trim());
+            if (appState.activeTab === 'home') {
+                renderHomeView(document.getElementById('app-content'));
+                lucide.createIcons();
+            }
+        }
+
+        function clearSearch() {
+            const input = document.getElementById('search-input');
+            input.value = '';
+            handleSearchInput('');
+            input.focus();
+        }
+
+        function renderCurrentView() {
+            updateHeaderUI();
+            const container = document.getElementById('app-content');
+
+            if (appState.activeTab === 'home') {
+                renderHomeView(container);
+            } else if (appState.activeTab === 'history') {
+                renderHistoryView(container);
+            } else if (appState.activeTab === 'profile') {
+                renderProfileView(container);
+            } else if (appState.activeTab === 'ai') {
+                renderAIView(container);
+            }
+
+            lucide.createIcons();
+            syncAvatarElements();
+        }
+
+        function renderHomeView(container) {
+            const query = appState.searchQuery.trim().toLowerCase();
+            let html = '';
+            let matchedCount = 0;
+
+            for (const category of CATEGORIES) {
+                const filtered = category.items.filter((item) => {
+                    if (!query) return true;
+                    return (
+                        item.name.toLowerCase().includes(query) ||
+                        item.badge.toLowerCase().includes(query) ||
+                        category.title.toLowerCase().includes(query)
+                    );
+                });
+
+                if (filtered.length === 0) continue;
+                matchedCount += filtered.length;
+
+                html += `
+                    <section class="space-y-3 w-full">
+                        <div class="flex items-center justify-between gap-2 min-w-0">
+                            <div class="flex items-baseline gap-2 min-w-0">
+                                <h2 class="text-[13.5px] font-black tracking-wide text-white uppercase truncate">${category.title}</h2>
+                                <span class="text-[11px] font-medium text-zinc-500 shrink-0">${query ? `${filtered.length} ta` : category.countLabel}</span>
+                            </div>
+                            <button
+                                type="button"
+                                onclick="handleHammasi('${category.id}', '${category.title}')"
+                                class="shrink-0 inline-flex items-center gap-0.5 bg-white/[0.08] hover:bg-white/[0.14] border border-white/[0.09] text-white text-[11px] font-semibold px-2.5 py-1 rounded-full transition active:scale-95"
+                            >
+                                Hammasi <i data-lucide="chevron-right" class="w-3 h-3"></i>
+                            </button>
+                        </div>
+
+                        <div class="grid grid-cols-4 gap-2.5 w-full">
+                            ${filtered.map((item) => renderServiceCard(item, category.cardStyle)).join('')}
+                        </div>
+                    </section>
+                `;
+            }
+
+            if (matchedCount === 0) {
+                html = `
+                    <div class="py-16 px-4 text-center bg-white/[0.03] border border-white/[0.08] rounded-3xl">
+                        <div class="w-12 h-12 rounded-2xl bg-white/[0.06] flex items-center justify-center mx-auto mb-3">
+                            <i data-lucide="search-x" class="w-6 h-6 text-zinc-400"></i>
+                        </div>
+                        <p class="text-sm font-bold text-white">"${appState.searchQuery}" bo'yicha xizmat topilmadi</p>
+                        <p class="text-xs text-zinc-500 mt-1">Stars, Premium, PUBG, Gemini yoki boshqa nom bilan izlang</p>
+                    </div>
+                `;
+            }
+
+            container.innerHTML = html;
+        }
+
+        function renderServiceCard(item, cardStyle) {
+            if (cardStyle === 'light') {
+                return `
+                    <button type="button" onclick="openOrderModal('${item.id}')" class="group flex flex-col items-center text-center focus:outline-none min-w-0">
+                        <div class="relative w-full aspect-square rounded-2xl bg-gradient-to-br ${item.lightGradient} p-2 flex items-center justify-center border border-white/80 shadow-lg overflow-hidden transition duration-200 group-active:scale-95">
+                            <span class="absolute top-1.5 right-1.5 bg-black text-white text-[7.5px] font-black uppercase px-1.5 py-[2px] rounded-full leading-none z-10">
+                                ${item.badge}
+                            </span>
+                            <div class="w-10 h-10 rounded-xl bg-white shadow-sm border border-black/5 flex items-center justify-center">
+                                <i data-lucide="${item.icon}" class="w-5 h-5 ${item.lightIconColor}"></i>
+                            </div>
+                        </div>
+                        <span class="mt-1.5 text-[9.5px] font-bold uppercase tracking-tight text-zinc-200 leading-tight line-clamp-1 w-full">
+                            ${item.name}
+                        </span>
+                    </button>
+                `;
+            }
+
+            return `
+                <button type="button" onclick="openOrderModal('${item.id}')" class="group flex flex-col items-center text-center focus:outline-none min-w-0">
+                    <div class="relative w-full aspect-square rounded-2xl bg-gradient-to-br ${item.gradient} p-2 flex items-center justify-center border border-white/15 shadow-lg overflow-hidden transition duration-200 group-active:scale-95 group-hover:brightness-110">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-white/20 pointer-events-none"></div>
+                        <span class="absolute top-1.5 right-1.5 bg-white text-black text-[7.5px] font-black uppercase px-1.5 py-[2px] rounded-full shadow-sm leading-none z-10">
+                            ${item.badge}
+                        </span>
+                        <div class="relative z-10 w-9 h-9 rounded-xl bg-black/25 backdrop-blur-md border border-white/25 flex items-center justify-center shadow-inner">
+                            <i data-lucide="${item.icon}" class="w-5 h-5 text-white"></i>
+                        </div>
+                    </div>
+                    <span class="mt-1.5 text-[9.5px] font-bold uppercase tracking-tight text-zinc-200 leading-tight line-clamp-1 w-full">
+                        ${item.name}
+                    </span>
+                </button>
+            `;
+        }
+
+        function renderHistoryView(container) {
+            const statusMap = {
+                done: { label: 'Bajarildi', cls: 'bg-emerald-500/15 text-emerald-400 border-emerald-500/25' },
+                pending: { label: 'Kutilmoqda', cls: 'bg-amber-500/15 text-amber-300 border-amber-500/25' },
+                canceled: { label: 'Bekor qilindi', cls: 'bg-rose-500/15 text-rose-400 border-rose-500/25' }
+            };
+
+            container.innerHTML = `
+                <div class="space-y-4 w-full">
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="min-w-0">
+                            <h2 class="text-lg font-black text-white truncate">Buyurtmalar tarixi</h2>
+                            <p class="text-xs text-zinc-400">Barcha xaridlaringiz va ularning holati</p>
+                        </div>
+                        <span class="text-xs font-bold text-zinc-400 bg-white/[0.06] border border-white/[0.09] px-3 py-1 rounded-full shrink-0">
+                            ${appState.orders.length} ta
+                        </span>
+                    </div>
+
+                    ${appState.orders.length === 0 ? `
+                        <div class="py-14 px-4 text-center bg-white/[0.04] border border-white/[0.08] rounded-3xl">
+                            <i data-lucide="receipt" class="w-8 h-8 text-zinc-500 mx-auto mb-2.5"></i>
+                            <p class="text-sm font-bold text-white">Hozircha buyurtmalar yo'q</p>
+                            <p class="text-xs text-zinc-500 mt-1">Bosh sahifadan xizmat tanlab buyurtma bering</p>
+                        </div>
+                    ` : `
+                        <div class="space-y-2.5">
+                            ${appState.orders.map((order) => {
+                                const st = statusMap[order.status] || statusMap.pending;
+                                return `
+                                    <div class="bg-white/[0.05] border border-white/[0.09] rounded-2xl p-3.5 space-y-2">
+                                        <div class="flex items-start justify-between gap-2">
+                                            <div class="min-w-0">
+                                                <div class="text-[13px] font-bold text-white truncate">${order.service}</div>
+                                                <div class="text-[11px] text-zinc-400 truncate mt-0.5">Manzil/ID: ${order.target}</div>
+                                            </div>
+                                            <span class="shrink-0 text-[10px] font-bold px-2.5 py-0.5 rounded-full border ${st.cls}">
+                                                ${st.label}
+                                            </span>
+                                        </div>
+                                        <div class="flex items-center justify-between pt-2 border-t border-white/[0.07] text-[11px]">
+                                            <span class="text-zinc-500">#${order.id} • ${order.created_at || 'Bugun'}</span>
+                                            <span class="font-extrabold text-white">${formatSom(order.price)}</span>
+                                        </div>
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+                    `}
+                </div>
+            `;
+        }
+
+        function renderProfileView(container) {
+            container.innerHTML = `
+                <div class="space-y-4 w-full">
+                    <div class="bg-white/[0.05] border border-white/[0.1] rounded-3xl p-5 text-center">
+                        <div class="relative w-20 h-20 rounded-2xl bg-gradient-to-br from-sky-500 via-blue-600 to-indigo-700 mx-auto mb-3 flex items-center justify-center shadow-lg border border-white/20 overflow-hidden">
+                            <span id="profile-avatar-fallback" class="text-xl font-black text-white tracking-tight select-none">${getInitials(appState.user.full_name)}</span>
+                            <img
+                                id="profile-avatar-img"
+                                src=""
+                                alt="Profil rasmi"
+                                class="hidden w-full h-full object-cover absolute inset-0"
+                                onload="handleAvatarLoad('profile')"
+                                onerror="handleAvatarError('profile')"
+                            >
+                        </div>
+                        <h2 class="text-base font-extrabold text-white truncate">${appState.user.full_name}</h2>
+                        <p class="text-xs text-zinc-400 mt-0.5 truncate">@${appState.user.username || 'foydalanuvchi'} • ID: ${appState.user.telegram_id}</p>
+
+                        <div class="mt-4 inline-flex items-center gap-2 bg-black/80 border border-white/15 rounded-full px-4 py-2">
+                            <span class="text-xs text-zinc-400">Joriy balans:</span>
+                            <span class="text-sm font-black text-white">${formatSom(appState.user.balance)}</span>
+                        </div>
+                    </div>
+
+                    <button
+                        type="button"
+                        onclick="openTopUpModal()"
+                        class="w-full bg-white text-black font-extrabold text-sm py-3.5 rounded-2xl hover:bg-zinc-200 transition active:scale-[0.98] flex items-center justify-center gap-2"
+                    >
+                        <i data-lucide="wallet" class="w-4 h-4"></i> Balansni to'ldirish
+                    </button>
+
+                    <div class="bg-white/[0.05] border border-white/[0.09] rounded-2xl p-4 space-y-2.5">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-xs font-bold text-white">Backend holati</span>
+                            <span class="text-[11px] font-bold ${appState.isLiveBackend ? 'text-emerald-400' : 'text-amber-300'}">
+                                ${appState.isLiveBackend ? 'Node.js API ulangan' : 'Brauzer Demo Rejimi'}
+                            </span>
+                        </div>
+                        <p class="text-[11px] text-zinc-400 leading-relaxed">
+                            Telegram ichida ochilganda <code class="text-zinc-200">x-telegram-init-data</code> orqali <code class="text-zinc-200">/api/me</code> va <code class="text-zinc-200">/api/order</code> bilan avtomatik ishlaydi. Profil rasmi mavjud bo'lsa Telegram hisobidan yuklanadi, aks holda initsiallar ko'rsatiladi.
+                        </p>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderAIView(container) {
+            const aiCategory = CATEGORIES.find((c) => c.id === 'ai_smm');
+            const aiList = aiCategory ? aiCategory.items : [];
+
+            container.innerHTML = `
+                <div class="space-y-4 w-full">
+                    <div class="rounded-3xl bg-gradient-to-br from-indigo-600/30 via-purple-600/20 to-black border border-indigo-400/25 p-5">
+                        <div class="inline-flex items-center gap-1.5 bg-white text-black text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full mb-2.5">
+                            <i data-lucide="sparkles" class="w-3 h-3"></i> AI & SMM
+                        </div>
+                        <h2 class="text-lg font-black text-white leading-tight">Gemini Pro, ElevenLabs, Claude & SMM</h2>
+                        <p class="text-xs text-zinc-300 mt-1 leading-relaxed">
+                            Sun'iy intellekt obunalari va SMM xizmatlarini tez va qulay rasmiylashtiring.
+                        </p>
+                    </div>
+
+                    <div class="space-y-2.5">
+                        ${aiList.map((item) => `
+                            <div class="bg-white/[0.05] border border-white/[0.1] rounded-2xl p-3.5 flex items-center justify-between gap-3">
+                                <div class="flex items-center gap-3 min-w-0">
+                                    <div class="w-12 h-12 rounded-2xl bg-gradient-to-br ${item.lightGradient} flex items-center justify-center shrink-0 border border-white/70">
+                                        <i data-lucide="${item.icon}" class="w-6 h-6 ${item.lightIconColor}"></i>
+                                    </div>
+                                    <div class="min-w-0">
+                                        <div class="flex items-center gap-1.5">
+                                            <h3 class="text-sm font-extrabold text-white truncate">${item.name}</h3>
+                                            <span class="text-[9px] font-black bg-white text-black px-1.5 py-0.5 rounded-full shrink-0">${item.badge}</span>
+                                        </div>
+                                        <p class="text-[11px] text-zinc-400 mt-0.5">${formatSom(item.packages[0].price)} dan boshlab</p>
+                                    </div>
+                                </div>
+                                <button
+                                    type="button"
+                                    onclick="openOrderModal('${item.id}')"
+                                    class="shrink-0 bg-white text-black text-xs font-extrabold px-3.5 py-2 rounded-xl hover:bg-zinc-200 transition active:scale-95"
+                                >
+                                    Tanlash
+                                </button>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        function handleHammasi(categoryId, title) {
+            if (categoryId === 'ai_smm') {
+                switchTab('ai');
+                return;
+            }
+            showToast(`${title} bo'limidagi barcha paketlar ko'rsatilgan`, '📌');
+        }
+
+        // =========================================================================
+        // 7. ORDER MODAL & SUBMISSION
+        // =========================================================================
+        function handleBackdropClick(event, type) {
+            if (event.target !== event.currentTarget) return;
+            if (type === 'order') closeOrderModal();
+            if (type === 'topup') closeTopUpModal();
+        }
+
+        function openOrderModal(serviceId) {
+            const service = findServiceById(serviceId);
+            if (!service) return;
+
+            appState.selectedService = service;
+            appState.selectedPackageIndex = 0;
+
+            renderOrderModal();
+            document.getElementById('order-modal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeOrderModal() {
+            document.getElementById('order-modal').classList.add('hidden');
+        }
+
+        function selectPackage(index) {
+            appState.selectedPackageIndex = index;
+            renderOrderModal();
+            lucide.createIcons();
+        }
+
+        function renderOrderModal() {
+            const service = appState.selectedService;
+            if (!service) return;
+            const pkg = service.packages[appState.selectedPackageIndex] || service.packages[0];
+
+            document.getElementById('order-modal-content').innerHTML = `
+                <div class="w-10 h-1 bg-zinc-700 rounded-full mx-auto mb-4"></div>
+
+                <div class="flex items-center justify-between gap-2 pb-3.5 mb-4 border-b border-white/10">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <div class="w-11 h-11 rounded-2xl ${service.gradient ? `bg-gradient-to-br ${service.gradient}` : `bg-gradient-to-br ${service.lightGradient}`} flex items-center justify-center shrink-0 border border-white/20">
+                            <i data-lucide="${service.icon}" class="w-5 h-5 ${service.lightIconColor ? service.lightIconColor : 'text-white'}"></i>
+                        </div>
+                        <div class="min-w-0">
+                            <h3 class="text-base font-black text-white truncate">${service.name}</h3>
+                            <p class="text-[11px] text-zinc-400 truncate">Holat: ${service.badge} • Balans: ${formatSom(appState.user.balance)}</p>
+                        </div>
+                    </div>
+                    <button type="button" onclick="closeOrderModal()" class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-zinc-300 hover:text-white shrink-0">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                </div>
+
+                <label class="block text-xs font-semibold text-zinc-400 mb-2">Paket / miqdorni tanlang</label>
+                <div class="grid grid-cols-2 gap-2 mb-4">
+                    ${service.packages.map((p, idx) => {
+                        const active = idx === appState.selectedPackageIndex;
+                        return `
+                            <button
+                                type="button"
+                                onclick="selectPackage(${idx})"
+                                class="p-3 rounded-2xl border text-left transition min-w-0 ${active ? 'bg-white text-black border-white shadow' : 'bg-zinc-900/90 text-white border-white/10 hover:border-white/25'}"
+                            >
+                                <div class="text-xs font-bold leading-tight truncate">${p.label}</div>
+                                <div class="text-[11px] font-extrabold mt-1 truncate ${active ? 'text-zinc-700' : 'text-amber-300'}">${formatSom(p.price)}</div>
+                            </button>
+                        `;
+                    }).join('')}
+                </div>
+
+                <label for="order-target-input" class="block text-xs font-semibold text-zinc-400 mb-1.5">${service.targetLabel}</label>
+                <input
+                    id="order-target-input"
+                    type="text"
+                    placeholder="${service.targetPlaceholder}"
+                    class="w-full bg-zinc-900 border border-white/10 rounded-2xl px-4 py-3 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-white/30 mb-4"
+                >
+
+                <div class="flex items-center justify-between gap-2 px-1 mb-4">
+                    <span class="text-xs text-zinc-400">To'lov summasi:</span>
+                    <span class="text-lg font-black text-white">${formatSom(pkg.price)}</span>
+                </div>
+
+                <button
+                    id="submit-order-btn"
+                    type="button"
+                    onclick="handleOrderSubmit()"
+                    class="w-full bg-white text-black font-extrabold py-3.5 rounded-2xl hover:bg-zinc-200 transition active:scale-[0.98]"
+                >
+                    Buyurtma berish
+                </button>
+            `;
+        }
+
+        async function handleOrderSubmit() {
+            const service = appState.selectedService;
+            if (!service) return;
+            const pkg = service.packages[appState.selectedPackageIndex] || service.packages[0];
+
+            const targetInput = document.getElementById('order-target-input');
+            const targetValue = (targetInput.value || '').trim();
+
+            if (!targetValue) {
+                showToast(`Iltimos, "${service.targetLabel}" maydonini to'ldiring!`, '⚠️');
+                targetInput.focus();
+                return;
+            }
+
+            const btn = document.getElementById('submit-order-btn');
+            btn.disabled = true;
+            btn.textContent = 'Yuborilmoqda...';
+
+            const result = await submitOrderToBackend({
+                service: `${service.name} — ${pkg.label}`,
+                target: targetValue,
+                amount: pkg.amount,
+                price: pkg.price
+            });
+
+            btn.disabled = false;
+            btn.textContent = 'Buyurtma berish';
+
+            if (!result.ok) {
+                closeOrderModal();
+                showToast(result.error, '❌');
+                if (appState.user.balance < pkg.price) {
+                    setTimeout(() => openTopUpModal(), 350);
+                }
+                return;
+            }
+
+            closeOrderModal();
+            updateHeaderUI();
+            showToast(`Buyurtma #${result.orderId} qabul qilindi!`, '✅');
+            switchTab('history');
+        }
+
+        // =========================================================================
+        // 8. BALANCE TOP-UP MODAL
+        // =========================================================================
+        const PAYMENT_DESCRIPTIONS = {
+            'Telegram Stars': "Telegram Stars (XTR) orqali tez to'lov qilish imkoniyati. Bot menyusi yoki admin orqali Stars yuborib, hisobingizni to'ldirishingiz mumkin.",
+            'Karta / Click / Payme': "Uzcard / Humo / Click / Payme orqali to'lov amalga oshirilgach, mablag' balansingizga tushadi.",
+            'Admin orqali': "To'lov chekini bot adminiga yuboring — tasdiqlangandan so'ng balans darhol yangilanadi."
+        };
+
+        function openTopUpModal() {
+            selectPaymentMethod(appState.selectedPaymentMethod);
+            document.getElementById('topup-modal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeTopUpModal() {
+            document.getElementById('topup-modal').classList.add('hidden');
+        }
+
+        function selectPaymentMethod(methodName) {
+            appState.selectedPaymentMethod = methodName;
+
+            document.querySelectorAll('.pay-method-btn').forEach((btn) => {
+                const active = btn.dataset.method === methodName;
+                btn.className = active
+                    ? 'pay-method-btn p-3 rounded-2xl border border-white bg-white/10 flex flex-col items-center gap-1.5 transition min-w-0'
+                    : 'pay-method-btn p-3 rounded-2xl border border-white/10 bg-zinc-900/80 flex flex-col items-center gap-1.5 transition min-w-0';
+            });
+
+            document.getElementById('topup-method-info').textContent =
+                PAYMENT_DESCRIPTIONS[methodName] || PAYMENT_DESCRIPTIONS['Telegram Stars'];
+        }
+
+        function setQuickTopUp(amount) {
+            document.getElementById('topup-amount-input').value = amount;
+        }
+
+        function confirmTopUp() {
+            const amountInput = document.getElementById('topup-amount-input');
+            const amount = parseInt(amountInput.value, 10);
+
+            if (!Number.isFinite(amount) || amount < 5000) {
+                showToast("Minimal to'ldirish summasi: 5 000 so'm", '⚠️');
+                return;
+            }
+
+            if (appState.isLiveBackend) {
+                closeTopUpModal();
+                showToast(`${appState.selectedPaymentMethod} (${formatSom(amount)}) so'rovi yuborildi. Admin tasdiqlashini kuting.`, '⏳');
+                return;
+            }
+
+            appState.user.balance += amount;
+            closeTopUpModal();
+            updateHeaderUI();
+            showToast(`${appState.selectedPaymentMethod} orqali ${formatSom(amount)} qo'shildi (Demo)`, '💰');
+            renderCurrentView();
+        }
+
+        // =========================================================================
+        // 9. INITIALIZATION
+        // =========================================================================
+        renderCurrentView();
+        fetchMeFromBackend();
+    </script>
+</body>
+</html>
