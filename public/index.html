@@ -46,7 +46,6 @@
       padding: 0 14px;
     }
 
-    /* Top profile bar */
     .topbar {
       display: flex;
       align-items: center;
@@ -87,9 +86,7 @@
       display: block;
     }
 
-    .profile-meta {
-      min-width: 0;
-    }
+    .profile-meta { min-width: 0; }
 
     .profile-name {
       font-size: 14px;
@@ -137,7 +134,6 @@
       cursor: pointer;
     }
 
-    /* Search */
     .search-wrap {
       position: relative;
       margin-bottom: 18px;
@@ -154,9 +150,7 @@
       outline: none;
     }
 
-    .search-input::placeholder {
-      color: var(--muted);
-    }
+    .search-input::placeholder { color: var(--muted); }
 
     .search-icon {
       position: absolute;
@@ -168,10 +162,7 @@
       pointer-events: none;
     }
 
-    /* Sections */
-    .section {
-      margin-bottom: 22px;
-    }
+    .section { margin-bottom: 22px; }
 
     .section-head {
       display: flex;
@@ -213,16 +204,21 @@
       flex-shrink: 0;
     }
 
-    /* Clean 4-column tile grid (no noisy banners) */
     .grid-4 {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 8px;
+      gap: 9px;
     }
 
-    .tile {
-      background: var(--surface);
-      border: 1px solid var(--border);
+    /* Custom emoji frame cards (no external assets required) */
+    .tile.custom-frame {
+      --frame-start: rgba(255, 255, 255, 0.28);
+      --frame-mid: rgba(120, 160, 255, 0.14);
+      --frame-end: rgba(255, 255, 255, 0.22);
+      --frame-glow: rgba(255, 255, 255, 0.08);
+      position: relative;
+      background: linear-gradient(180deg, rgba(24, 28, 38, 0.96), rgba(11, 13, 18, 0.98));
+      border: 1px solid rgba(255, 255, 255, 0.14);
       border-radius: 16px;
       padding: 8px;
       display: flex;
@@ -231,16 +227,79 @@
       gap: 6px;
       cursor: pointer;
       min-width: 0;
-      transition: transform 0.12s ease, border-color 0.12s ease;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.04), 0 8px 20px rgba(0, 0, 0, 0.42);
+      transition: transform 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease;
     }
 
-    .tile:active {
-      transform: scale(0.97);
+    .tile.custom-frame::before {
+      content: "";
+      position: absolute;
+      inset: -1px;
+      border-radius: 17px;
+      padding: 1.2px;
+      background: linear-gradient(135deg, var(--frame-start), var(--frame-mid), var(--frame-end));
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      pointer-events: none;
     }
 
-    .tile.selected {
-      border-color: #fff;
-      background: var(--surface-2);
+    .tile.custom-frame:active { transform: scale(0.97); }
+
+    .tile.custom-frame.selected {
+      border-color: #ffffff;
+      box-shadow: 0 0 0 1px #ffffff, 0 10px 24px var(--frame-glow);
+    }
+
+    .tile.theme-gold {
+      --frame-start: rgba(255, 214, 102, 0.85);
+      --frame-mid: rgba(255, 166, 43, 0.25);
+      --frame-end: rgba(255, 232, 163, 0.75);
+      --frame-glow: rgba(255, 196, 61, 0.24);
+    }
+
+    .tile.theme-violet {
+      --frame-start: rgba(186, 118, 255, 0.85);
+      --frame-mid: rgba(99, 132, 255, 0.25);
+      --frame-end: rgba(255, 117, 211, 0.75);
+      --frame-glow: rgba(173, 115, 255, 0.24);
+    }
+
+    .tile.theme-pink {
+      --frame-start: rgba(255, 128, 196, 0.85);
+      --frame-mid: rgba(125, 249, 255, 0.2);
+      --frame-end: rgba(255, 188, 110, 0.75);
+      --frame-glow: rgba(255, 128, 196, 0.24);
+    }
+
+    .tile.theme-cyan {
+      --frame-start: rgba(88, 214, 255, 0.8);
+      --frame-mid: rgba(74, 128, 255, 0.22);
+      --frame-end: rgba(132, 255, 214, 0.65);
+      --frame-glow: rgba(88, 214, 255, 0.22);
+    }
+
+    .tile.theme-amber {
+      --frame-start: rgba(255, 159, 67, 0.82);
+      --frame-mid: rgba(255, 94, 98, 0.22);
+      --frame-end: rgba(255, 212, 128, 0.7);
+      --frame-glow: rgba(255, 159, 67, 0.22);
+    }
+
+    .custom-emoji-badge {
+      position: absolute;
+      top: -7px;
+      left: -6px;
+      width: 24px;
+      height: 24px;
+      border-radius: 9px;
+      background: #141822;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
+      display: grid;
+      place-items: center;
+      font-size: 13px;
+      z-index: 3;
     }
 
     .thumb {
@@ -248,24 +307,24 @@
       width: 100%;
       aspect-ratio: 1 / 1;
       border-radius: 12px;
-      background: var(--surface-2);
+      background: radial-gradient(circle at 50% 35%, rgba(255, 255, 255, 0.08), var(--surface-2) 72%);
       border: 1px solid var(--border);
       display: grid;
       place-items: center;
       overflow: hidden;
     }
 
-    .thumb img {
-      width: 72%;
-      height: 72%;
-      object-fit: contain;
-      display: block;
+    .thumb-emoji {
+      font-size: 28px;
+      line-height: 1;
+      filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.45));
     }
 
     .thumb .badge {
       position: absolute;
       top: 5px;
       right: 5px;
+      z-index: 2;
       font-size: 9px;
       font-weight: 700;
       padding: 2px 5px;
@@ -291,7 +350,6 @@
       white-space: nowrap;
     }
 
-    /* Views */
     .view { display: none; }
     .view.active { display: block; }
 
@@ -307,7 +365,6 @@
       gap: 10px;
     }
 
-    /* Bottom nav */
     .bottom-nav {
       position: fixed;
       left: 0;
@@ -348,7 +405,6 @@
       color: var(--accent-ink);
     }
 
-    /* Modal */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -360,9 +416,7 @@
       z-index: 60;
     }
 
-    .modal-backdrop.open {
-      display: flex;
-    }
+    .modal-backdrop.open { display: flex; }
 
     .modal {
       width: 100%;
@@ -384,10 +438,7 @@
       margin-bottom: 12px;
     }
 
-    .modal-title {
-      font-size: 15px;
-      font-weight: 700;
-    }
+    .modal-title { font-size: 15px; font-weight: 700; }
 
     .close-btn {
       width: 32px;
@@ -399,9 +450,7 @@
       cursor: pointer;
     }
 
-    .field {
-      margin-bottom: 12px;
-    }
+    .field { margin-bottom: 12px; }
 
     .field label {
       display: block;
@@ -592,29 +641,27 @@
       }
     }
 
-    // Asl/rasmiy ikonlar uchun o'zingizning /assets/ papkangizdagi PNG/SVG fayllarni qo'ying
-    // Agar fayl topilmasa, avtomatik fallback ikon chiqadi
     const SERVICES = {
       tg: [
-        { id: "tg-stars", name: "Stars", badge: "AVTO", price: "14 000 so'm", icon: "/assets/tg-stars.png", fallback: "⭐" },
-        { id: "tg-premium", name: "Premium", badge: "AVTO", price: "45 000 so'm", icon: "/assets/tg-premium.png", fallback: "💎" },
-        { id: "tg-gifts", name: "Gifts", badge: "GIFTS", price: "20 000 so'm", icon: "/assets/tg-gifts.png", fallback: "🎁" },
-        { id: "tg-nft", name: "NFT Gifts", badge: "NFT", price: "Kelishuv", icon: "/assets/tg-nft.png", fallback: "🖼" },
-        { id: "tg-acc", name: "TG Account", badge: "GARANT", price: "120 000 so'm", icon: "/assets/tg-acc.png", fallback: "📱" },
-        { id: "tg-giveaway", name: "Giveaway", badge: "YANGI", price: "95 000 so'm", icon: "/assets/tg-giveaway.png", fallback: "🎉" },
-        { id: "tg-arenda", name: "NFT Arenda", badge: "ARENDA", price: "35 000 so'm", icon: "/assets/tg-arenda.png", fallback: "🔑" },
-        { id: "tg-gram", name: "Gram Card", badge: "AVTO", price: "195 000 so'm", icon: "/assets/tg-gram.png", fallback: "💳" }
+        { id: "tg-stars", name: "Stars", badge: "AVTO", price: "14 000 so'm", emoji: "⭐", frameEmoji: "✨", theme: "theme-gold" },
+        { id: "tg-premium", name: "Premium", badge: "AVTO", price: "45 000 so'm", emoji: "💎", frameEmoji: "👑", theme: "theme-violet" },
+        { id: "tg-gifts", name: "Gifts", badge: "GIFTS", price: "20 000 so'm", emoji: "🎁", frameEmoji: "🎀", theme: "theme-pink" },
+        { id: "tg-nft", name: "NFT Gifts", badge: "NFT", price: "Kelishuv", emoji: "🖼", frameEmoji: "🔮", theme: "theme-cyan" },
+        { id: "tg-acc", name: "TG Account", badge: "GARANT", price: "120 000 so'm", emoji: "📱", frameEmoji: "🛡", theme: "theme-cyan" },
+        { id: "tg-giveaway", name: "Giveaway", badge: "YANGI", price: "95 000 so'm", emoji: "🎉", frameEmoji: "🎊", theme: "theme-gold" },
+        { id: "tg-arenda", name: "NFT Arenda", badge: "ARENDA", price: "35 000 so'm", emoji: "🔑", frameEmoji: "⚡", theme: "theme-violet" },
+        { id: "tg-gram", name: "Gram Card", badge: "AVTO", price: "195 000 so'm", emoji: "💳", frameEmoji: "💠", theme: "theme-cyan" }
       ],
       game: [
-        { id: "g-pubg", name: "PUBG Mobile", badge: "GLOBAL", price: "15 000 so'm", icon: "/assets/pubg.png", fallback: "🎯" },
-        { id: "g-ff", name: "Free Fire", badge: "GLOBAL", price: "14 000 so'm", icon: "/assets/freefire.png", fallback: "🔥" },
-        { id: "g-ml", name: "Mobile Legends", badge: "GLOBAL", price: "18 000 so'm", icon: "/assets/ml.png", fallback: "⚔️" },
-        { id: "g-bigo", name: "Bigo Live", badge: "BIGO", price: "22 000 so'm", icon: "/assets/bigo.png", fallback: "📺" }
+        { id: "g-pubg", name: "PUBG Mobile", badge: "GLOBAL", price: "15 000 so'm", emoji: "🎯", frameEmoji: "🔥", theme: "theme-amber" },
+        { id: "g-ff", name: "Free Fire", badge: "GLOBAL", price: "14 000 so'm", emoji: "🔥", frameEmoji: "⚡", theme: "theme-amber" },
+        { id: "g-ml", name: "Mobile Legends", badge: "GLOBAL", price: "18 000 so'm", emoji: "⚔️", frameEmoji: "🛡", theme: "theme-violet" },
+        { id: "g-bigo", name: "Bigo Live", badge: "BIGO", price: "22 000 so'm", emoji: "📺", frameEmoji: "💖", theme: "theme-pink" }
       ],
       ai: [
-        { id: "ai-eleven", name: "ElevenLabs", badge: "PRO", price: "65 000 so'm", icon: "/assets/elevenlabs.png", fallback: "🎙" },
-        { id: "ai-claude", name: "Claude", badge: "PRO", price: "260 000 so'm", icon: "/assets/claude.png", fallback: "✳" },
-        { id: "ai-gemini", name: "Gemini", badge: "PRO", price: "85 000 so'm", icon: "/assets/gemini.png", fallback: "✦" }
+        { id: "ai-eleven", name: "ElevenLabs", badge: "PRO", price: "65 000 so'm", emoji: "🎙", frameEmoji: "🎛", theme: "theme-cyan" },
+        { id: "ai-claude", name: "Claude", badge: "PRO", price: "260 000 so'm", emoji: "✳", frameEmoji: "🧠", theme: "theme-amber" },
+        { id: "ai-gemini", name: "Gemini", badge: "PRO", price: "85 000 so'm", emoji: "✦", frameEmoji: "✨", theme: "theme-violet" }
       ]
     };
 
@@ -668,26 +715,20 @@
 
       list.forEach((item) => {
         const tile = document.createElement("div");
-        tile.className = `tile ${selectedService?.id === item.id ? "selected" : ""}`;
+        tile.className = `tile custom-frame ${item.theme || ""} ${selectedService?.id === item.id ? "selected" : ""}`;
         tile.innerHTML = `
+          <span class="custom-emoji-badge">${item.frameEmoji || item.emoji}</span>
           <div class="thumb">
             <span class="badge">${item.badge}</span>
-            <img src="${item.icon}" alt="${item.name}" />
+            <span class="thumb-emoji">${item.emoji}</span>
           </div>
           <div class="tile-name">${item.name}</div>
           <div class="tile-price">${item.price}</div>
         `;
-        const img = tile.querySelector("img");
-        img.onerror = () => {
-          const span = document.createElement("span");
-          span.style.fontSize = "26px";
-          span.textContent = item.fallback;
-          img.replaceWith(span);
-        };
         tile.addEventListener("click", () => {
           selectedService = item;
           renderAllGrids();
-          document.getElementById("modalTitle").textContent = `${item.name} — ${item.price}`;
+          document.getElementById("modalTitle").textContent = `${item.emoji} ${item.name} — ${item.price}`;
           modalEl.classList.add("open");
         });
         grid.appendChild(tile);
