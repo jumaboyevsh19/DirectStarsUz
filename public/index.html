@@ -7,30 +7,357 @@
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
+      --bg: #050608;
+      --surface: #111318;
+      --surface-2: #191c24;
+      --border: rgba(255, 255, 255, 0.08);
+      --text: #f5f7fa;
+      --muted: #8c94a6;
+      --accent: #ffffff;
+      --accent-ink: #050608;
       --safe-top: max(env(safe-area-inset-top, 0px), var(--tg-safe-area-inset-top, 0px), var(--tg-content-safe-area-inset-top, 0px));
       --safe-bottom: max(env(safe-area-inset-bottom, 0px), var(--tg-safe-area-inset-bottom, 0px));
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
     }
 
     html, body {
       margin: 0;
       padding: 0;
+      width: 100%;
       min-height: 100dvh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       overflow-x: hidden;
     }
 
     body {
-      padding-top: var(--safe-top);
-      padding-bottom: var(--safe-bottom);
+      padding-top: calc(var(--safe-top) + 10px);
+      padding-bottom: calc(var(--safe-bottom) + 88px);
     }
 
+    .container {
+      max-width: 540px;
+      margin: 0 auto;
+      padding: 0 14px;
+    }
+
+    /* Top profile bar */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+    }
+
+    .profile {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .avatar {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 15px;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .profile-meta {
+      min-width: 0;
+    }
+
+    .profile-name {
+      font-size: 14px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .profile-sub {
+      font-size: 12px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .balance-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 7px 10px;
+      flex-shrink: 0;
+    }
+
+    .balance-text {
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .topup-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 8px;
+      border: none;
+      background: var(--accent);
+      color: var(--accent-ink);
+      font-weight: 800;
+      font-size: 16px;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    /* Search */
+    .search-wrap {
+      position: relative;
+      margin-bottom: 18px;
+    }
+
+    .search-input {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px 12px 38px;
+      color: var(--text);
+      font-size: 14px;
+      outline: none;
+    }
+
+    .search-input::placeholder {
+      color: var(--muted);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 13px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+      font-size: 14px;
+      pointer-events: none;
+    }
+
+    /* Sections */
+    .section {
+      margin-bottom: 22px;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .section-title-wrap {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .section-title {
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+    }
+
+    .section-count {
+      font-size: 12px;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .more-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    /* Clean 4-column tile grid (no noisy banners) */
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .tile {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      min-width: 0;
+      transition: transform 0.12s ease, border-color 0.12s ease;
+    }
+
+    .tile:active {
+      transform: scale(0.97);
+    }
+
+    .tile.selected {
+      border-color: #fff;
+      background: var(--surface-2);
+    }
+
+    .thumb {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      border-radius: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+    }
+
+    .thumb img {
+      width: 72%;
+      height: 72%;
+      object-fit: contain;
+      display: block;
+    }
+
+    .thumb .badge {
+      position: absolute;
+      top: 5px;
+      right: 5px;
+      font-size: 9px;
+      font-weight: 700;
+      padding: 2px 5px;
+      border-radius: 6px;
+      background: rgba(0, 0, 0, 0.72);
+      color: #e5e9f0;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .tile-name {
+      font-size: 11px;
+      font-weight: 700;
+      text-align: center;
+      width: 100%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tile-price {
+      font-size: 10px;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    /* Views */
+    .view { display: none; }
+    .view.active { display: block; }
+
+    .list-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Bottom nav */
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(12, 14, 19, 0.94);
+      backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border);
+      padding: 8px 12px calc(var(--safe-bottom) + 8px);
+      z-index: 30;
+    }
+
+    .bottom-nav-inner {
+      max-width: 540px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      border-radius: 14px;
+      padding: 8px 4px;
+      font-size: 11px;
+      font-weight: 600;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      cursor: pointer;
+    }
+
+    .nav-btn.active {
+      background: var(--accent);
+      color: var(--accent-ink);
+    }
+
+    /* Modal */
     .modal-backdrop {
       position: fixed;
       inset: 0;
+      background: rgba(0, 0, 0, 0.72);
       display: none;
-      align-items: center;
+      align-items: flex-end;
       justify-content: center;
-      padding: 16px;
-      z-index: 50;
+      padding: 12px;
+      z-index: 60;
     }
 
     .modal-backdrop.open {
@@ -39,38 +366,215 @@
 
     .modal {
       width: 100%;
-      max-width: 460px;
+      max-width: 540px;
       max-height: 85dvh;
       overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 16px;
+      padding-bottom: calc(16px + var(--safe-bottom));
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .modal-title {
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .close-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .field {
+      margin-bottom: 12px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .field input {
+      width: 100%;
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14px;
+      outline: none;
+    }
+
+    .btn-submit {
+      width: 100%;
+      padding: 13px;
+      border-radius: 14px;
+      border: none;
+      background: var(--accent);
+      color: var(--accent-ink);
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .toast {
+      position: fixed;
+      top: calc(var(--safe-top) + 10px);
+      left: 50%;
+      transform: translateX(-50%) translateY(-20px);
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 100;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
     }
   </style>
 </head>
 <body>
-  <div id="app">
-    <div id="profile">
-      <img id="avatarImg" alt="Avatar" style="display:none" />
-      <span id="avatarFallback">U</span>
-      <span id="userName"></span>
-      <span id="userBalance"></span>
-    </div>
+  <div class="toast" id="toast"></div>
 
-    <div id="catalog"></div>
-
-    <div class="modal-backdrop" id="orderModal">
-      <div class="modal">
-        <h3 id="modalTitle"></h3>
-        <input id="targetInput" type="text" placeholder="ID / @username" />
-        <input id="noteInput" type="text" placeholder="Izoh" />
-        <button id="submitOrderBtn" type="button">Yuborish</button>
-        <button id="closeModalBtn" type="button">Yopish</button>
+  <div class="container">
+    <header class="topbar">
+      <div class="profile">
+        <div class="avatar" id="avatarBox">D</div>
+        <div class="profile-meta">
+          <div class="profile-name" id="profileName">Foydalanuvchi</div>
+          <div class="profile-sub" id="profileHandle">@username</div>
+        </div>
       </div>
+      <div class="balance-box">
+        <span class="balance-text" id="balanceText">0 so'm</span>
+        <button class="topup-btn" id="topupBtn" type="button" title="Balans to'ldirish">+</button>
+      </div>
+    </header>
+
+    <section class="view active" id="view-home">
+      <div class="search-wrap">
+        <span class="search-icon">🔍</span>
+        <input class="search-input" id="searchInput" type="search" placeholder="Xizmat qidirish" />
+      </div>
+
+      <div class="section">
+        <div class="section-head">
+          <div class="section-title-wrap">
+            <span class="section-title">Telegram Xizmatlari</span>
+            <span class="section-count" id="tgCount"></span>
+          </div>
+          <button class="more-btn" data-expand="tg" type="button">Hammasi ›</button>
+        </div>
+        <div class="grid-4" id="grid-tg"></div>
+      </div>
+
+      <div class="section">
+        <div class="section-head">
+          <div class="section-title-wrap">
+            <span class="section-title">Game Donat</span>
+            <span class="section-count" id="gameCount"></span>
+          </div>
+          <button class="more-btn" data-expand="game" type="button">Hammasi ›</button>
+        </div>
+        <div class="grid-4" id="grid-game"></div>
+      </div>
+
+      <div class="section">
+        <div class="section-head">
+          <div class="section-title-wrap">
+            <span class="section-title">AI Shop</span>
+            <span class="section-count" id="aiCount"></span>
+          </div>
+          <button class="more-btn" data-expand="ai" type="button">Hammasi ›</button>
+        </div>
+        <div class="grid-4" id="grid-ai"></div>
+      </div>
+    </section>
+
+    <section class="view" id="view-history">
+      <div class="section-head">
+        <span class="section-title">Buyurtmalar tarixi</span>
+      </div>
+      <div id="historyList">
+        <div class="list-card"><span>Hozircha buyurtmalar yo‘q</span></div>
+      </div>
+    </section>
+
+    <section class="view" id="view-profile">
+      <div class="list-card">
+        <div>
+          <div style="font-weight:700" id="profDetailName">Foydalanuvchi</div>
+          <div style="font-size:12px;color:var(--muted)" id="profDetailId">ID: -</div>
+        </div>
+        <span id="profDetailBalance">0 so'm</span>
+      </div>
+    </section>
+
+    <section class="view" id="view-ai">
+      <div class="list-card">
+        <div>
+          <div style="font-weight:700">AI Yordamchi</div>
+          <div style="font-size:12px;color:var(--muted)">Obuna va paketlar bo‘yicha tez yordam</div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <nav class="bottom-nav">
+    <div class="bottom-nav-inner">
+      <button class="nav-btn active" data-view="home" type="button"><span>⌂</span><span>Bosh sahifa</span></button>
+      <button class="nav-btn" data-view="history" type="button"><span>🕒</span><span>Tarix</span></button>
+      <button class="nav-btn" data-view="profile" type="button"><span>👤</span><span>Profil</span></button>
+      <button class="nav-btn" data-view="ai" type="button"><span>🤖</span><span>AI</span></button>
+    </div>
+  </nav>
+
+  <div class="modal-backdrop" id="orderModal">
+    <div class="modal">
+      <div class="modal-head">
+        <div class="modal-title" id="modalTitle">Buyurtma</div>
+        <button class="close-btn" id="closeModalBtn" type="button">✕</button>
+      </div>
+      <div class="field">
+        <label for="targetInput">Akkount / ID / Havola</label>
+        <input id="targetInput" type="text" placeholder="@username yoki Player ID" />
+      </div>
+      <div class="field">
+        <label for="noteInput">Izoh (ixtiyoriy)</label>
+        <input id="noteInput" type="text" placeholder="Qo‘shimcha ma’lumot" />
+      </div>
+      <button class="btn-submit" id="submitOrderBtn" type="button">Buyurtmani yuborish</button>
     </div>
   </div>
 
   <script>
     const tg = window.Telegram?.WebApp;
 
-    function enableFullscreen() {
+    function initFullscreen() {
       if (!tg) return;
       tg.ready();
       tg.expand();
@@ -80,23 +584,120 @@
       if (typeof tg.disableVerticalSwipes === "function") {
         try { tg.disableVerticalSwipes(); } catch (_) {}
       }
+      if (typeof tg.setHeaderColor === "function") {
+        try { tg.setHeaderColor("#050608"); } catch (_) {}
+      }
+      if (typeof tg.setBackgroundColor === "function") {
+        try { tg.setBackgroundColor("#050608"); } catch (_) {}
+      }
     }
 
-    function initUser() {
-      const u = tg?.initDataUnsafe?.user;
-      if (!u) return;
-      const fullName = [u.first_name, u.last_name].filter(Boolean).join(" ") || u.username || "User";
-      document.getElementById("userName").textContent = fullName;
-      document.getElementById("avatarFallback").textContent = fullName.charAt(0).toUpperCase();
+    // Asl/rasmiy ikonlar uchun o'zingizning /assets/ papkangizdagi PNG/SVG fayllarni qo'ying
+    // Agar fayl topilmasa, avtomatik fallback ikon chiqadi
+    const SERVICES = {
+      tg: [
+        { id: "tg-stars", name: "Stars", badge: "AVTO", price: "14 000 so'm", icon: "/assets/tg-stars.png", fallback: "⭐" },
+        { id: "tg-premium", name: "Premium", badge: "AVTO", price: "45 000 so'm", icon: "/assets/tg-premium.png", fallback: "💎" },
+        { id: "tg-gifts", name: "Gifts", badge: "GIFTS", price: "20 000 so'm", icon: "/assets/tg-gifts.png", fallback: "🎁" },
+        { id: "tg-nft", name: "NFT Gifts", badge: "NFT", price: "Kelishuv", icon: "/assets/tg-nft.png", fallback: "🖼" },
+        { id: "tg-acc", name: "TG Account", badge: "GARANT", price: "120 000 so'm", icon: "/assets/tg-acc.png", fallback: "📱" },
+        { id: "tg-giveaway", name: "Giveaway", badge: "YANGI", price: "95 000 so'm", icon: "/assets/tg-giveaway.png", fallback: "🎉" },
+        { id: "tg-arenda", name: "NFT Arenda", badge: "ARENDA", price: "35 000 so'm", icon: "/assets/tg-arenda.png", fallback: "🔑" },
+        { id: "tg-gram", name: "Gram Card", badge: "AVTO", price: "195 000 so'm", icon: "/assets/tg-gram.png", fallback: "💳" }
+      ],
+      game: [
+        { id: "g-pubg", name: "PUBG Mobile", badge: "GLOBAL", price: "15 000 so'm", icon: "/assets/pubg.png", fallback: "🎯" },
+        { id: "g-ff", name: "Free Fire", badge: "GLOBAL", price: "14 000 so'm", icon: "/assets/freefire.png", fallback: "🔥" },
+        { id: "g-ml", name: "Mobile Legends", badge: "GLOBAL", price: "18 000 so'm", icon: "/assets/ml.png", fallback: "⚔️" },
+        { id: "g-bigo", name: "Bigo Live", badge: "BIGO", price: "22 000 so'm", icon: "/assets/bigo.png", fallback: "📺" }
+      ],
+      ai: [
+        { id: "ai-eleven", name: "ElevenLabs", badge: "PRO", price: "65 000 so'm", icon: "/assets/elevenlabs.png", fallback: "🎙" },
+        { id: "ai-claude", name: "Claude", badge: "PRO", price: "260 000 so'm", icon: "/assets/claude.png", fallback: "✳" },
+        { id: "ai-gemini", name: "Gemini", badge: "PRO", price: "85 000 so'm", icon: "/assets/gemini.png", fallback: "✦" }
+      ]
+    };
 
-      const img = document.getElementById("avatarImg");
-      if (u.photo_url) {
+    const expanded = { tg: false, game: false, ai: false };
+    let searchQuery = "";
+    let selectedService = null;
+
+    const toastEl = document.getElementById("toast");
+    const modalEl = document.getElementById("orderModal");
+
+    function toast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add("show");
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => toastEl.classList.remove("show"), 2400);
+    }
+
+    function renderProfile() {
+      const u = tg?.initDataUnsafe?.user;
+      const name = u ? [u.first_name, u.last_name].filter(Boolean).join(" ") : "shoxruz";
+      const handle = u?.username ? `@${u.username}` : (u?.id ? `ID: ${u.id}` : "@username");
+
+      document.getElementById("profileName").textContent = name;
+      document.getElementById("profileHandle").textContent = handle;
+      document.getElementById("profDetailName").textContent = name;
+      document.getElementById("profDetailId").textContent = u?.id ? `ID: ${u.id}` : "ID: -";
+
+      const box = document.getElementById("avatarBox");
+      const initial = name.trim().charAt(0).toUpperCase() || "D";
+      box.textContent = initial;
+      if (u?.photo_url) {
+        const img = document.createElement("img");
         img.src = u.photo_url;
-        img.style.display = "block";
-        img.onerror = () => {
-          img.style.display = "none";
-        };
+        img.alt = name;
+        img.onerror = () => { box.textContent = initial; };
+        box.innerHTML = "";
+        box.appendChild(img);
       }
+    }
+
+    function renderSection(key, gridId, countId) {
+      const all = SERVICES[key] || [];
+      const filtered = all.filter((item) =>
+        !searchQuery || item.name.toLowerCase().includes(searchQuery.toLowerCase())
+      );
+      document.getElementById(countId).textContent = `${filtered.length} ta xizmat`;
+
+      const list = expanded[key] ? filtered : filtered.slice(0, key === "tg" ? 8 : 4);
+      const grid = document.getElementById(gridId);
+      grid.innerHTML = "";
+
+      list.forEach((item) => {
+        const tile = document.createElement("div");
+        tile.className = `tile ${selectedService?.id === item.id ? "selected" : ""}`;
+        tile.innerHTML = `
+          <div class="thumb">
+            <span class="badge">${item.badge}</span>
+            <img src="${item.icon}" alt="${item.name}" />
+          </div>
+          <div class="tile-name">${item.name}</div>
+          <div class="tile-price">${item.price}</div>
+        `;
+        const img = tile.querySelector("img");
+        img.onerror = () => {
+          const span = document.createElement("span");
+          span.style.fontSize = "26px";
+          span.textContent = item.fallback;
+          img.replaceWith(span);
+        };
+        tile.addEventListener("click", () => {
+          selectedService = item;
+          renderAllGrids();
+          document.getElementById("modalTitle").textContent = `${item.name} — ${item.price}`;
+          modalEl.classList.add("open");
+        });
+        grid.appendChild(tile);
+      });
+    }
+
+    function renderAllGrids() {
+      renderSection("tg", "grid-tg", "tgCount");
+      renderSection("game", "grid-game", "gameCount");
+      renderSection("ai", "grid-ai", "aiCount");
     }
 
     async function loadMe() {
@@ -106,27 +707,52 @@
         });
         if (!res.ok) return;
         const data = await res.json();
-        if (data.balance !== undefined) {
-          document.getElementById("userBalance").textContent = data.balance;
+        if (typeof data.balance !== "undefined") {
+          const formatted = `${Number(data.balance).toLocaleString("ru-RU")} so'm`;
+          document.getElementById("balanceText").textContent = formatted;
+          document.getElementById("profDetailBalance").textContent = formatted;
         }
       } catch (_) {}
     }
 
-    let selectedItem = null;
-    const modal = document.getElementById("orderModal");
+    document.getElementById("searchInput").addEventListener("input", (e) => {
+      searchQuery = e.target.value.trim();
+      renderAllGrids();
+    });
 
-    function openOrderModal(item) {
-      selectedItem = item;
-      document.getElementById("modalTitle").textContent = item.title || "Buyurtma";
-      modal.classList.add("open");
-    }
+    document.querySelectorAll(".more-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const k = btn.dataset.expand;
+        expanded[k] = !expanded[k];
+        btn.textContent = expanded[k] ? "Kamroq ‹" : "Hammasi ›";
+        renderAllGrids();
+      });
+    });
 
-    document.getElementById("closeModalBtn").addEventListener("click", () => {
-      modal.classList.remove("open");
+    document.querySelectorAll(".nav-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const view = btn.dataset.view;
+        document.querySelectorAll(".nav-btn").forEach((b) => b.classList.toggle("active", b === btn));
+        document.querySelectorAll(".view").forEach((v) => v.classList.toggle("active", v.id === `view-${view}`));
+      });
+    });
+
+    document.getElementById("topupBtn").addEventListener("click", () => {
+      toast("Balans to‘ldirish admin/bot orqali amalga oshiriladi");
+    });
+
+    document.getElementById("closeModalBtn").addEventListener("click", () => modalEl.classList.remove("open"));
+    modalEl.addEventListener("click", (e) => {
+      if (e.target === modalEl) modalEl.classList.remove("open");
     });
 
     document.getElementById("submitOrderBtn").addEventListener("click", async (e) => {
-      if (!selectedItem) return;
+      if (!selectedService) return;
+      const target = document.getElementById("targetInput").value.trim();
+      if (!target) {
+        toast("Akkount yoki ID kiriting");
+        return;
+      }
       const btn = e.currentTarget;
       btn.disabled = true;
       try {
@@ -135,24 +761,29 @@
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             initData: tg?.initData || "",
-            packageId: selectedItem.id,
-            target: document.getElementById("targetInput").value.trim(),
+            packageId: selectedService.id,
+            packageTitle: selectedService.name,
+            price: selectedService.price,
+            target,
             note: document.getElementById("noteInput").value.trim()
           })
         });
-        if (res.ok) {
-          modal.classList.remove("open");
-          document.getElementById("targetInput").value = "";
-          document.getElementById("noteInput").value = "";
-          loadMe();
-        }
+        if (!res.ok) throw new Error();
+        modalEl.classList.remove("open");
+        document.getElementById("targetInput").value = "";
+        document.getElementById("noteInput").value = "";
+        toast("Buyurtma qabul qilindi");
+        loadMe();
+      } catch (_) {
+        toast("Xatolik yuz berdi");
       } finally {
         btn.disabled = false;
       }
     });
 
-    enableFullscreen();
-    initUser();
+    initFullscreen();
+    renderProfile();
+    renderAllGrids();
     loadMe();
   </script>
 </body>
