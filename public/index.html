@@ -7,256 +7,30 @@
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
-      --bg: #0b0f19;
-      --surface: #131a2a;
-      --surface-2: #1b243b;
-      --border: rgba(255, 255, 255, 0.09);
-      --text: #f3f6fc;
-      --muted: #9aa7c2;
-      --accent: #4f8cff;
-      --accent-2: #7c5cff;
-      --success: #22c55e;
-      --danger: #ef4444;
       --safe-top: max(env(safe-area-inset-top, 0px), var(--tg-safe-area-inset-top, 0px), var(--tg-content-safe-area-inset-top, 0px));
       --safe-bottom: max(env(safe-area-inset-bottom, 0px), var(--tg-safe-area-inset-bottom, 0px));
-    }
-
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
     }
 
     html, body {
       margin: 0;
       padding: 0;
-      width: 100%;
       min-height: 100dvh;
-      background: var(--bg);
-      color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       overflow-x: hidden;
     }
 
     body {
-      padding-top: calc(var(--safe-top) + 12px);
-      padding-bottom: calc(var(--safe-bottom) + 96px);
-      padding-left: 14px;
-      padding-right: 14px;
+      padding-top: var(--safe-top);
+      padding-bottom: var(--safe-bottom);
     }
 
-    .app {
-      max-width: 560px;
-      margin: 0 auto;
-    }
-
-    /* Header / Profile */
-    .header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 14px;
-      background: linear-gradient(135deg, rgba(79, 140, 255, 0.16), rgba(124, 92, 255, 0.12));
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      margin-bottom: 14px;
-    }
-
-    .user-box {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      min-width: 0;
-    }
-
-    .avatar-wrap {
-      position: relative;
-      width: 48px;
-      height: 48px;
-      flex-shrink: 0;
-      border-radius: 50%;
-      overflow: hidden;
-      background: var(--accent-2);
-      display: grid;
-      place-items: center;
-      font-weight: 700;
-      font-size: 18px;
-      color: #fff;
-      border: 1px solid rgba(255, 255, 255, 0.18);
-    }
-
-    .avatar-wrap img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-
-    .user-meta {
-      min-width: 0;
-    }
-
-    .user-name {
-      font-size: 15px;
-      font-weight: 700;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .user-sub {
-      font-size: 12px;
-      color: var(--muted);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .balance-pill {
-      text-align: right;
-      flex-shrink: 0;
-      padding: 8px 12px;
-      border-radius: 12px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-    }
-
-    .balance-label {
-      font-size: 10px;
-      color: var(--muted);
-      text-transform: uppercase;
-      letter-spacing: 0.4px;
-    }
-
-    .balance-val {
-      font-size: 14px;
-      font-weight: 700;
-      color: #8ab4ff;
-    }
-
-    /* Tabs */
-    .tabs {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 6px;
-      margin-bottom: 14px;
-    }
-
-    .tab {
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--muted);
-      padding: 10px 6px;
-      border-radius: 12px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-      min-width: 0;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-
-    .tab.active {
-      background: var(--accent);
-      color: #fff;
-      border-color: transparent;
-    }
-
-    /* Grid */
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 10px;
-    }
-
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 10px;
-      min-width: 0;
-      cursor: pointer;
-      transition: transform 0.14s ease, border-color 0.14s ease;
-    }
-
-    .card:active {
-      transform: scale(0.98);
-    }
-
-    .card.selected {
-      border-color: var(--accent);
-      background: var(--surface-2);
-    }
-
-    .card-title {
-      font-size: 14px;
-      font-weight: 700;
-      overflow-wrap: anywhere;
-    }
-
-    .card-desc {
-      font-size: 12px;
-      color: var(--muted);
-      line-height: 1.35;
-      overflow-wrap: anywhere;
-    }
-
-    .card-price {
-      font-size: 13px;
-      font-weight: 700;
-      color: #4ade80;
-    }
-
-    /* Bottom bar */
-    .bottom-bar {
-      position: fixed;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      padding: 10px 14px calc(var(--safe-bottom) + 10px);
-      background: rgba(11, 15, 25, 0.92);
-      backdrop-filter: blur(12px);
-      border-top: 1px solid var(--border);
-      z-index: 20;
-    }
-
-    .bottom-inner {
-      max-width: 560px;
-      margin: 0 auto;
-    }
-
-    .btn-primary {
-      width: 100%;
-      border: none;
-      border-radius: 14px;
-      padding: 14px 16px;
-      font-size: 15px;
-      font-weight: 700;
-      color: #fff;
-      background: linear-gradient(135deg, var(--accent), var(--accent-2));
-      cursor: pointer;
-    }
-
-    .btn-primary:disabled {
-      opacity: 0.5;
-      cursor: not-allowed;
-    }
-
-    /* Modal */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.68);
       display: none;
-      align-items: flex-end;
+      align-items: center;
       justify-content: center;
+      padding: 16px;
       z-index: 50;
-      padding: 12px;
     }
 
     .modal-backdrop.open {
@@ -265,356 +39,121 @@
 
     .modal {
       width: 100%;
-      max-width: 560px;
-      max-height: 86dvh;
+      max-width: 460px;
+      max-height: 85dvh;
       overflow-y: auto;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 18px;
-      padding-bottom: calc(18px + var(--safe-bottom));
     }
-
-    .modal-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-
-    .modal-title {
-      font-size: 16px;
-      font-weight: 700;
-      min-width: 0;
-      overflow-wrap: anywhere;
-    }
-
-    .close-btn {
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-      color: var(--text);
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
-      font-size: 16px;
-      cursor: pointer;
-      flex-shrink: 0;
-    }
-
-    .field {
-      margin-bottom: 12px;
-    }
-
-    .field label {
-      display: block;
-      font-size: 12px;
-      color: var(--muted);
-      margin-bottom: 6px;
-    }
-
-    .field input {
-      width: 100%;
-      padding: 12px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: var(--bg);
-      color: var(--text);
-      font-size: 14px;
-      outline: none;
-    }
-
-    .field input:focus {
-      border-color: var(--accent);
-    }
-
-    /* Toast */
-    .toast {
-      position: fixed;
-      top: calc(var(--safe-top) + 12px);
-      left: 50%;
-      transform: translateX(-50%) translateY(-24px);
-      background: var(--surface-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      padding: 10px 16px;
-      border-radius: 12px;
-      font-size: 13px;
-      font-weight: 600;
-      opacity: 0;
-      pointer-events: none;
-      transition: all 0.2s ease;
-      z-index: 100;
-      max-width: calc(100% - 28px);
-      text-align: center;
-    }
-
-    .toast.show {
-      opacity: 1;
-      transform: translateX(-50%) translateY(0);
-    }
-
-    .toast.ok { border-color: rgba(34, 197, 94, 0.5); }
-    .toast.err { border-color: rgba(239, 68, 68, 0.5); }
   </style>
 </head>
 <body>
-  <div class="toast" id="toast"></div>
-
-  <div class="app">
-    <header class="header">
-      <div class="user-box">
-        <div class="avatar-wrap" id="avatarWrap">
-          <span id="avatarInitial">D</span>
-        </div>
-        <div class="user-meta">
-          <div class="user-name" id="userName">Foydalanuvchi</div>
-          <div class="user-sub" id="userHandle">@username</div>
-        </div>
-      </div>
-      <div class="balance-pill">
-        <div class="balance-label">Balans</div>
-        <div class="balance-val" id="userBalance">0 UZS</div>
-      </div>
-    </header>
-
-    <nav class="tabs" id="tabs">
-      <button class="tab active" data-cat="stars">Stars</button>
-      <button class="tab" data-cat="pubg">PUBG UC</button>
-      <button class="tab" data-cat="smm">SMM</button>
-      <button class="tab" data-cat="ai">AI Pro</button>
-    </nav>
-
-    <main class="grid" id="packagesGrid"></main>
-  </div>
-
-  <div class="bottom-bar">
-    <div class="bottom-inner">
-      <button class="btn-primary" id="openOrderBtn" disabled>Paket tanlang</button>
+  <div id="app">
+    <div id="profile">
+      <img id="avatarImg" alt="Avatar" style="display:none" />
+      <span id="avatarFallback">U</span>
+      <span id="userName"></span>
+      <span id="userBalance"></span>
     </div>
-  </div>
 
-  <div class="modal-backdrop" id="orderModal">
-    <div class="modal">
-      <div class="modal-head">
-        <div class="modal-title" id="modalTitle">Buyurtma</div>
-        <button class="close-btn" id="closeModalBtn" aria-label="Yopish">✕</button>
+    <div id="catalog"></div>
+
+    <div class="modal-backdrop" id="orderModal">
+      <div class="modal">
+        <h3 id="modalTitle"></h3>
+        <input id="targetInput" type="text" placeholder="ID / @username" />
+        <input id="noteInput" type="text" placeholder="Izoh" />
+        <button id="submitOrderBtn" type="button">Yuborish</button>
+        <button id="closeModalBtn" type="button">Yopish</button>
       </div>
-
-      <div class="field">
-        <label for="targetInput">Akkount / ID / Havola</label>
-        <input id="targetInput" type="text" placeholder="Masalan: @username yoki 5123456789" />
-      </div>
-
-      <div class="field">
-        <label for="noteInput">Izoh (ixtiyoriy)</label>
-        <input id="noteInput" type="text" placeholder="Qo‘shimcha ma’lumot" />
-      </div>
-
-      <button class="btn-primary" id="submitOrderBtn">Tasdiqlash va yuborish</button>
     </div>
   </div>
 
   <script>
     const tg = window.Telegram?.WebApp;
 
-    function initFullscreen() {
+    function enableFullscreen() {
       if (!tg) return;
       tg.ready();
       tg.expand();
-
       if (typeof tg.requestFullscreen === "function") {
         try { tg.requestFullscreen(); } catch (_) {}
       }
       if (typeof tg.disableVerticalSwipes === "function") {
         try { tg.disableVerticalSwipes(); } catch (_) {}
       }
-      if (typeof tg.setHeaderColor === "function") {
-        try { tg.setHeaderColor("#0b0f19"); } catch (_) {}
-      }
-      if (typeof tg.setBackgroundColor === "function") {
-        try { tg.setBackgroundColor("#0b0f19"); } catch (_) {}
-      }
     }
 
-    const CATALOG = {
-      stars: [
-        { id: "stars-50", title: "50 Telegram Stars", desc: "Tezkor hisobga tushirish", price: "14 000 UZS" },
-        { id: "stars-100", title: "100 Telegram Stars", desc: "Tezkor hisobga tushirish", price: "27 000 UZS" },
-        { id: "stars-250", title: "250 Telegram Stars", desc: "Mashhur paket", price: "66 000 UZS" },
-        { id: "stars-500", title: "500 Telegram Stars", desc: "Chegirmali paket", price: "130 000 UZS" }
-      ],
-      pubg: [
-        { id: "uc-60", title: "60 UC", desc: "Player ID orqali", price: "15 000 UZS" },
-        { id: "uc-325", title: "325 UC", desc: "Player ID orqali", price: "76 000 UZS" },
-        { id: "uc-660", title: "660 UC", desc: "Player ID orqali", price: "148 000 UZS" },
-        { id: "uc-1800", title: "1800 UC", desc: "VIP paket", price: "385 000 UZS" }
-      ],
-      smm: [
-        { id: "smm-sub", title: "1 000 Obunachi", desc: "Telegram kanal uchun", price: "25 000 UZS" },
-        { id: "smm-view", title: "5 000 Ko‘rish", desc: "Postlar uchun", price: "12 000 UZS" }
-      ],
-      ai: [
-        { id: "ai-1m", title: "AI Pro (1 oy)", desc: "Obuna faollashtirish", price: "85 000 UZS" }
-      ]
-    };
-
-    let currentCat = "stars";
-    let selectedPkg = null;
-
-    const toastEl = document.getElementById("toast");
-    const gridEl = document.getElementById("packagesGrid");
-    const openOrderBtn = document.getElementById("openOrderBtn");
-    const modalEl = document.getElementById("orderModal");
-    const closeModalBtn = document.getElementById("closeModalBtn");
-    const submitOrderBtn = document.getElementById("submitOrderBtn");
-    const targetInput = document.getElementById("targetInput");
-    const noteInput = document.getElementById("noteInput");
-
-    function showToast(msg, type = "ok") {
-      toastEl.textContent = msg;
-      toastEl.className = `toast show ${type}`;
-      clearTimeout(showToast._t);
-      showToast._t = setTimeout(() => {
-        toastEl.className = "toast";
-      }, 2800);
-    }
-
-    function renderProfile() {
+    function initUser() {
       const u = tg?.initDataUnsafe?.user;
-      const name = u ? [u.first_name, u.last_name].filter(Boolean).join(" ") : "Mehmon";
-      const handle = u?.username ? `@${u.username}` : (u?.id ? `ID: ${u.id}` : "Telegram Mini App");
+      if (!u) return;
+      const fullName = [u.first_name, u.last_name].filter(Boolean).join(" ") || u.username || "User";
+      document.getElementById("userName").textContent = fullName;
+      document.getElementById("avatarFallback").textContent = fullName.charAt(0).toUpperCase();
 
-      document.getElementById("userName").textContent = name;
-      document.getElementById("userHandle").textContent = handle;
-
-      const wrap = document.getElementById("avatarWrap");
-      const initial = (name || "D").trim().charAt(0).toUpperCase();
-      wrap.innerHTML = "";
-
-      if (u?.photo_url) {
-        const img = document.createElement("img");
+      const img = document.getElementById("avatarImg");
+      if (u.photo_url) {
         img.src = u.photo_url;
-        img.alt = name;
+        img.style.display = "block";
         img.onerror = () => {
-          wrap.textContent = initial;
+          img.style.display = "none";
         };
-        wrap.appendChild(img);
-      } else {
-        wrap.textContent = initial;
       }
     }
 
-    function renderPackages() {
-      const items = CATALOG[currentCat] || [];
-      gridEl.innerHTML = "";
-
-      items.forEach((pkg) => {
-        const card = document.createElement("div");
-        card.className = `card ${selectedPkg?.id === pkg.id ? "selected" : ""}`;
-        card.innerHTML = `
-          <div>
-            <div class="card-title">${pkg.title}</div>
-            <div class="card-desc">${pkg.desc}</div>
-          </div>
-          <div class="card-price">${pkg.price}</div>
-        `;
-        card.addEventListener("click", () => {
-          selectedPkg = pkg;
-          openOrderBtn.disabled = false;
-          openOrderBtn.textContent = `Buyurtma berish • ${pkg.price}`;
-          renderPackages();
-        });
-        gridEl.appendChild(card);
-      });
-    }
-
-    async function fetchMe() {
+    async function loadMe() {
       try {
         const res = await fetch("/api/me", {
-          headers: {
-            "x-telegram-init-data": tg?.initData || ""
-          }
+          headers: { "x-telegram-init-data": tg?.initData || "" }
         });
         if (!res.ok) return;
         const data = await res.json();
-        if (typeof data.balance !== "undefined") {
-          document.getElementById("userBalance").textContent = `${Number(data.balance).toLocaleString("ru-RU")} UZS`;
+        if (data.balance !== undefined) {
+          document.getElementById("userBalance").textContent = data.balance;
         }
       } catch (_) {}
     }
 
-    document.getElementById("tabs").addEventListener("click", (e) => {
-      const btn = e.target.closest(".tab");
-      if (!btn) return;
-      currentCat = btn.dataset.cat;
-      selectedPkg = null;
-      openOrderBtn.disabled = true;
-      openOrderBtn.textContent = "Paket tanlang";
-      document.querySelectorAll(".tab").forEach((t) => t.classList.toggle("active", t === btn));
-      renderPackages();
+    let selectedItem = null;
+    const modal = document.getElementById("orderModal");
+
+    function openOrderModal(item) {
+      selectedItem = item;
+      document.getElementById("modalTitle").textContent = item.title || "Buyurtma";
+      modal.classList.add("open");
+    }
+
+    document.getElementById("closeModalBtn").addEventListener("click", () => {
+      modal.classList.remove("open");
     });
 
-    openOrderBtn.addEventListener("click", () => {
-      if (!selectedPkg) return;
-      document.getElementById("modalTitle").textContent = `${selectedPkg.title} — ${selectedPkg.price}`;
-      modalEl.classList.add("open");
-      setTimeout(() => targetInput.focus(), 120);
-    });
-
-    closeModalBtn.addEventListener("click", () => modalEl.classList.remove("open"));
-    modalEl.addEventListener("click", (e) => {
-      if (e.target === modalEl) modalEl.classList.remove("open");
-    });
-
-    submitOrderBtn.addEventListener("click", async () => {
-      if (!selectedPkg) return;
-      const target = targetInput.value.trim();
-      if (!target) {
-        showToast("Akkount, ID yoki havolani kiriting", "err");
-        return;
-      }
-
-      submitOrderBtn.disabled = true;
-      submitOrderBtn.textContent = "Yuborilmoqda...";
-
+    document.getElementById("submitOrderBtn").addEventListener("click", async (e) => {
+      if (!selectedItem) return;
+      const btn = e.currentTarget;
+      btn.disabled = true;
       try {
         const res = await fetch("/api/order", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             initData: tg?.initData || "",
-            category: currentCat,
-            packageId: selectedPkg.id,
-            packageTitle: selectedPkg.title,
-            price: selectedPkg.price,
-            target,
-            note: noteInput.value.trim()
+            packageId: selectedItem.id,
+            target: document.getElementById("targetInput").value.trim(),
+            note: document.getElementById("noteInput").value.trim()
           })
         });
-
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok) {
-          throw new Error(data.error || "Buyurtma yuborilmadi");
+        if (res.ok) {
+          modal.classList.remove("open");
+          document.getElementById("targetInput").value = "";
+          document.getElementById("noteInput").value = "";
+          loadMe();
         }
-
-        modalEl.classList.remove("open");
-        targetInput.value = "";
-        noteInput.value = "";
-        showToast("Buyurtma qabul qilindi!", "ok");
-        fetchMe();
-      } catch (err) {
-        showToast(err.message || "Xatolik yuz berdi", "err");
       } finally {
-        submitOrderBtn.disabled = false;
-        submitOrderBtn.textContent = "Tasdiqlash va yuborish";
+        btn.disabled = false;
       }
     });
 
-    initFullscreen();
-    renderProfile();
-    renderPackages();
-    fetchMe();
+    enableFullscreen();
+    initUser();
+    loadMe();
   </script>
 </body>
 </html>
